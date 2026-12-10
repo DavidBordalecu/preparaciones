@@ -1,0 +1,1487 @@
+/* ==========================================================================
+   Guía de Preparación para Colonoscopía
+   Estética clínica Mobile-First · Accesibilidad WCAG 2.1 AA
+   ========================================================================== */
+
+:root {
+  /* Paleta clínica corporativa */
+  --color-navy-950: #06182B;
+  --color-navy-900: #0A2540;
+  --color-navy-800: #003366;
+  --color-blue-700: #005A9C;   /* Ratio 7.0:1 con #FFFFFF */
+  --color-blue-600: #006BB3;   /* Ratio 5.6:1 con #FFFFFF */
+  --color-cyan-500: #0088CC;   /* Acentos gráficos y bordes */
+  --color-cyan-400: #00A8E8;   /* Decorativo / alto contraste sobre oscuro */
+  --color-cyan-100: #E3F4FC;
+  --color-cyan-50:  #F0F9FF;
+
+  /* Superficies y neutros */
+  --color-white:     #FFFFFF;
+  --color-surface:   #F4F7FA;
+  --color-surface-2: #EBF1F6;
+  --color-border:    #CBD5E1;
+  --color-border-strong: #94A3B8;
+
+  /* Tipografía de alto contraste */
+  --color-text-primary:   #0A2540; /* 15.4:1 sobre blanco */
+  --color-text-secondary: #334E68; /*  8.4:1 sobre blanco */
+  --color-text-muted:     #486581; /*  6.1:1 sobre blanco */
+
+  /* Estados semánticos (todos >= 4.5:1 AA) */
+  --color-ok-bg:       #ECFDF5;
+  --color-ok-border:   #059669;
+  --color-ok-text:     #065F46; /* 7.4:1 sobre #ECFDF5 */
+
+  --color-warn-bg:     #FFFBEB;
+  --color-warn-border: #D97706;
+  --color-warn-text:   #78350F; /* 9.8:1 sobre #FFFBEB */
+
+  --color-danger-bg:     #FEF2F2;
+  --color-danger-border: #DC2626;
+  --color-danger-text:   #991B1B; /* 7.8:1 sobre #FEF2F2 */
+
+  /* Foco accesible */
+  --focus-ring-color: #005A9C;
+  --focus-ring-dark:  #7DD3FC;
+
+  /* Tipografía */
+  --font-sans: 'Atkinson Hyperlegible', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-size-base: 1rem; /* 16px mínimo obligatorio */
+  --line-height-base: 1.6;
+
+  /* Espaciado y radios */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+
+  /* Sombras sutiles con profundidad real */
+  --shadow-xs: 0 1px 2px rgba(10, 37, 64, 0.06);
+  --shadow-sm: 0 2px 8px rgba(10, 37, 64, 0.07), 0 1px 2px rgba(10, 37, 64, 0.04);
+  --shadow-md: 0 10px 24px rgba(10, 37, 64, 0.10), 0 2px 6px rgba(10, 37, 64, 0.05);
+  --shadow-lg: 0 16px 36px rgba(10, 37, 64, 0.14), 0 4px 10px rgba(10, 37, 64, 0.06);
+
+  /* Transiciones */
+  --transition-fast: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-smooth: 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Modo texto grande para usuarios con baja visión */
+html.font-large {
+  font-size: 118.75%; /* ~19px base */
+}
+
+/* Reset accesible */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 100%;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-base);
+  color: var(--color-text-primary);
+  background-color: var(--color-white);
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Clase solo para lectores de pantalla */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Enlace de salto al contenido principal */
+.skip-link {
+  position: absolute;
+  top: -120px;
+  left: 1rem;
+  z-index: 1000;
+  padding: 0.875rem 1.25rem;
+  min-height: 48px;
+  background-color: var(--color-navy-900);
+  color: var(--color-white);
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--focus-ring-dark);
+  transition: top var(--transition-fast);
+}
+
+.skip-link:focus {
+  top: 0.75rem;
+}
+
+/* Anillos de foco globales de alto contraste */
+:focus-visible {
+  outline: 3px solid var(--focus-ring-color);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Contenedor principal fluido */
+.container {
+  width: 100%;
+  max-width: 1140px;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+
+@media (min-width: 640px) {
+  .container {
+    padding-inline: 1.5rem;
+  }
+}
+
+/* ==========================================================================
+   Header institucional clínico
+   ========================================================================== */
+.site-header {
+  background: linear-gradient(135deg, var(--color-navy-900) 0%, var(--color-navy-800) 100%);
+  color: var(--color-white);
+  border-bottom: 3px solid var(--color-cyan-500);
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-block: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.header-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background-color: rgba(0, 168, 232, 0.18);
+  border: 1px solid rgba(125, 211, 252, 0.35);
+  color: #7DD3FC;
+  flex-shrink: 0;
+}
+
+.header-identity {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.header-kicker {
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #BAE6FD; /* Ratio > 10:1 sobre #0A2540 */
+  font-weight: 700;
+}
+
+.header-site-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--color-white);
+}
+
+/* Controles de tamaño de fuente (>= 48x48px táctiles) */
+.a11y-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.a11y-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0.4rem 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid rgba(186, 230, 253, 0.45);
+  background-color: rgba(255, 255, 255, 0.08);
+  color: var(--color-white);
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.a11y-btn:hover {
+  background-color: rgba(255, 255, 255, 0.18);
+  border-color: #BAE6FD;
+}
+
+.a11y-btn[aria-pressed="true"] {
+  background-color: var(--color-white);
+  color: var(--color-navy-900);
+  border-color: var(--color-white);
+}
+
+.a11y-btn:focus-visible {
+  outline-color: var(--focus-ring-dark);
+}
+
+.a11y-btn-label {
+  display: none;
+  font-size: 0.85rem;
+}
+
+@media (min-width: 480px) {
+  .a11y-btn-label {
+    display: inline;
+  }
+}
+
+/* ==========================================================================
+   Main y transiciones entre vistas
+   ========================================================================== */
+.site-main {
+  flex: 1 0 auto;
+  background: linear-gradient(180deg, var(--color-surface) 0%, var(--color-white) 240px);
+}
+
+.view {
+  animation: viewFadeIn var(--transition-smooth) both;
+}
+
+@keyframes viewFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ==========================================================================
+   Vista 1: Selector de Medicación
+   ========================================================================== */
+.view-selector {
+  padding-block: 1.75rem 3.25rem;
+}
+
+.hero-block {
+  max-width: 720px;
+  margin-bottom: 1.5rem;
+}
+
+.page-title {
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.75rem, 4.5vw, 2.5rem);
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  color: var(--color-navy-900);
+}
+
+.page-title:focus {
+  outline: none;
+}
+
+.page-title:focus-visible {
+  outline: 3px solid var(--focus-ring-color);
+  outline-offset: 4px;
+}
+
+.page-subtitle {
+  margin: 0 0 0.75rem;
+  font-size: clamp(1.1rem, 2.5vw, 1.3rem);
+  font-weight: 700;
+  color: var(--color-blue-700);
+}
+
+.hero-helper {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 1rem;
+}
+
+/* Pasos rápidos de orientación */
+.quick-steps {
+  list-style: none;
+  margin: 0 0 1.75rem;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.65rem;
+}
+
+@media (min-width: 640px) {
+  .quick-steps {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.85rem;
+  }
+}
+
+.quick-step {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xs);
+  font-weight: 700;
+  color: var(--color-navy-900);
+  font-size: 0.95rem;
+}
+
+.quick-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: var(--color-cyan-100);
+  color: var(--color-navy-800);
+  font-weight: 700;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+/* Grilla adaptable: 1 col (<560px), 2 cols (560-959px), 3 cols (>=960px) */
+.med-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+@media (min-width: 560px) {
+  .med-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 960px) {
+  .med-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+}
+
+/* Tarjeta interactiva de medicamento */
+.med-card {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-white);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  transition: transform var(--transition-smooth), box-shadow var(--transition-smooth), border-color var(--transition-fast);
+  animation: cardRise 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.med-card:nth-child(2) { animation-delay: 40ms; }
+.med-card:nth-child(3) { animation-delay: 80ms; }
+.med-card:nth-child(4) { animation-delay: 120ms; }
+.med-card:nth-child(5) { animation-delay: 160ms; }
+.med-card:nth-child(6) { animation-delay: 200ms; }
+
+@keyframes cardRise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.med-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+  border-color: var(--color-cyan-500);
+}
+
+.med-card:focus-within {
+  border-color: var(--color-blue-700);
+  box-shadow: var(--shadow-md);
+}
+
+.med-card-visual {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.35rem 1.25rem 1.15rem;
+  min-height: 215px;
+  background: radial-gradient(circle at 50% 35%, #FFFFFF 0%, var(--color-surface) 72%, var(--color-surface-2) 100%);
+  border-bottom: 1px solid #E2E8F0;
+}
+
+.med-card-visual svg {
+  width: 100%;
+  max-width: 245px;
+  height: 175px;
+  transition: transform var(--transition-smooth);
+}
+
+.med-card:hover .med-card-visual svg {
+  transform: scale(1.03);
+}
+
+.med-card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  padding: 1.25rem;
+  gap: 0.55rem;
+}
+
+.med-presentation-tag {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 0.2rem 0.65rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-cyan-100);
+  color: var(--color-navy-800);
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.med-card-title {
+  margin: 0.1rem 0 0;
+  font-size: 1.35rem;
+  line-height: 1.25;
+  color: var(--color-navy-900);
+  letter-spacing: -0.01em;
+}
+
+.med-card-active {
+  margin: 0;
+  font-size: 0.94rem;
+  color: var(--color-text-secondary);
+}
+
+.med-card-meta {
+  margin: 0.15rem 0 0.75rem;
+  font-size: 0.88rem;
+  color: var(--color-text-muted);
+}
+
+.med-card-footer {
+  margin-top: auto;
+  padding-top: 0.25rem;
+}
+
+/* ==========================================================================
+   Botones accesibles (área táctil >= 48px)
+   ========================================================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.7rem 1.25rem;
+  border-radius: var(--radius-md);
+  border: 2px solid transparent;
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.25;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.btn:active {
+  transform: scale(0.985);
+}
+
+.btn-primary {
+  width: 100%;
+  background-color: var(--color-blue-700);
+  color: var(--color-white);
+  box-shadow: 0 2px 6px rgba(0, 90, 156, 0.22);
+}
+
+.btn-primary:hover {
+  background-color: var(--color-navy-800);
+  box-shadow: 0 4px 12px rgba(0, 51, 102, 0.28);
+}
+
+.btn-secondary {
+  background-color: var(--color-navy-900);
+  color: var(--color-white);
+}
+
+.btn-secondary:hover {
+  background-color: var(--color-blue-700);
+}
+
+.btn-outline {
+  background-color: var(--color-white);
+  color: var(--color-navy-800);
+  border-color: var(--color-navy-800);
+}
+
+.btn-outline:hover {
+  background-color: var(--color-cyan-50);
+  border-color: var(--color-blue-700);
+  color: var(--color-blue-700);
+}
+
+/* Callout informativo */
+.info-callout {
+  margin-top: 2rem;
+  padding: 1.25rem 1.35rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  background-color: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.info-callout-icon {
+  color: var(--color-blue-700);
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+}
+
+.info-callout-title {
+  margin: 0 0 0.35rem;
+  font-size: 1.05rem;
+  color: var(--color-navy-900);
+}
+
+.info-callout-text {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--color-text-secondary);
+}
+
+/* ==========================================================================
+   Vista 2: Detalle de Preparación
+   ========================================================================== */
+.detail-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background-color: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--color-border);
+  box-shadow: var(--shadow-xs);
+}
+
+.detail-topbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-block: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.detail-container {
+  padding-block: 1.75rem 3.5rem;
+}
+
+/* Cabecera del medicamento */
+.detail-hero {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  align-items: center;
+  padding: 1.5rem;
+  background-color: var(--color-white);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 1.75rem;
+}
+
+@media (min-width: 760px) {
+  .detail-hero {
+    grid-template-columns: 260px 1fr;
+    padding: 2rem;
+  }
+}
+
+.detail-packaging-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.15rem;
+  background: radial-gradient(circle at 50% 40%, #FFFFFF 0%, var(--color-surface) 80%);
+  border-radius: var(--radius-md);
+  border: 1px solid #E2E8F0;
+}
+
+.detail-packaging-box svg {
+  width: 100%;
+  max-width: 225px;
+  height: 165px;
+}
+
+.detail-packaging-caption {
+  margin: 0.65rem 0 0;
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.detail-title {
+  margin: 0.35rem 0 0.4rem;
+  font-size: clamp(1.7rem, 4vw, 2.25rem);
+  line-height: 1.15;
+  color: var(--color-navy-900);
+}
+
+.detail-title:focus {
+  outline: none;
+}
+
+.detail-title:focus-visible {
+  outline: 3px solid var(--focus-ring-color);
+  outline-offset: 4px;
+}
+
+.detail-active-principle {
+  margin: 0 0 0.75rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--color-blue-700);
+}
+
+.detail-summary {
+  margin: 0 0 1.15rem;
+  color: var(--color-text-secondary);
+}
+
+/* Ficha de datos clave */
+.key-facts {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+@media (min-width: 520px) {
+  .key-facts {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.key-fact {
+  padding: 0.75rem 0.9rem;
+  background-color: var(--color-surface);
+  border: 1px solid #DCE6F1;
+  border-radius: var(--radius-sm);
+}
+
+.key-fact dt {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+  font-weight: 700;
+}
+
+.key-fact dd {
+  margin: 0.2rem 0 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--color-navy-900);
+}
+
+/* ==========================================================================
+   Secciones de la guía
+   ========================================================================== */
+.guide-section {
+  margin-bottom: 2rem;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0 0 0.5rem;
+  font-size: 1.38rem;
+  line-height: 1.25;
+  color: var(--color-navy-900);
+}
+
+.section-step-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-color: var(--color-navy-800);
+  color: var(--color-white);
+  font-size: 0.95rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.section-lead {
+  margin: 0 0 1.15rem;
+  color: var(--color-text-secondary);
+}
+
+/* ==========================================================================
+   1. Selector de turno (WAI-ARIA Tablist)
+   ========================================================================== */
+.shift-panel-box {
+  background-color: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+}
+
+.shift-tablist {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+}
+
+@media (min-width: 520px) {
+  .shift-tablist {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.shift-tab {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-height: 60px;
+  padding: 0.85rem 1.1rem;
+  text-align: left;
+  background-color: var(--color-white);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-navy-900);
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.shift-tab:hover {
+  border-color: var(--color-cyan-500);
+  background-color: var(--color-cyan-50);
+}
+
+.shift-tab[aria-selected="true"] {
+  background-color: var(--color-navy-800);
+  border-color: var(--color-navy-800);
+  color: var(--color-white);
+  box-shadow: var(--shadow-sm);
+}
+
+.shift-tab-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background-color: var(--color-cyan-100);
+  color: var(--color-navy-800);
+  flex-shrink: 0;
+}
+
+.shift-tab[aria-selected="true"] .shift-tab-icon {
+  background-color: rgba(255, 255, 255, 0.16);
+  color: #BAE6FD;
+}
+
+.shift-tab-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.shift-tab-title {
+  font-weight: 700;
+  font-size: 1.05rem;
+  line-height: 1.25;
+}
+
+.shift-tab-desc {
+  font-size: 0.86rem;
+  color: var(--color-text-secondary);
+}
+
+.shift-tab[aria-selected="true"] .shift-tab-desc {
+  color: #E0F2FE;
+}
+
+/* ==========================================================================
+   2. Dieta Previa (Permitido vs Prohibido)
+   ========================================================================== */
+.diet-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.15rem;
+}
+
+@media (min-width: 720px) {
+  .diet-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.diet-card {
+  padding: 1.35rem;
+  border-radius: var(--radius-lg);
+  border: 1.5px solid var(--color-border);
+}
+
+.diet-card-allowed {
+  background-color: var(--color-ok-bg);
+  border-color: #6EE7B7;
+}
+
+.diet-card-forbidden {
+  background-color: var(--color-danger-bg);
+  border-color: #FCA5A5;
+}
+
+.diet-card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.85rem;
+}
+
+.diet-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.diet-card-allowed .diet-icon {
+  background-color: var(--color-ok-border);
+  color: var(--color-white);
+}
+
+.diet-card-forbidden .diet-icon {
+  background-color: var(--color-danger-border);
+  color: var(--color-white);
+}
+
+.diet-card-title {
+  margin: 0;
+  font-size: 1.12rem;
+}
+
+.diet-card-allowed .diet-card-title {
+  color: var(--color-ok-text);
+}
+
+.diet-card-forbidden .diet-card-title {
+  color: var(--color-danger-text);
+}
+
+.diet-list {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.diet-list li {
+  color: var(--color-text-primary);
+}
+
+.diet-note {
+  margin-top: 1rem;
+  padding: 0.9rem 1.1rem;
+  border-radius: var(--radius-md);
+  background-color: var(--color-warn-bg);
+  border: 1.5px solid #FCD34D;
+  color: var(--color-warn-text);
+  font-size: 0.95rem;
+}
+
+/* ==========================================================================
+   3. Esquema de Tomas Cronológico (Timeline + Checklist accesible)
+   ========================================================================== */
+.prep-tip-box {
+  margin-bottom: 1.25rem;
+  padding: 1.1rem 1.25rem;
+  border-radius: var(--radius-md);
+  background-color: var(--color-cyan-50);
+  border: 1.5px solid #93C5FD;
+  color: var(--color-navy-900);
+}
+
+.prep-tip-box h3 {
+  margin: 0 0 0.35rem;
+  font-size: 1.05rem;
+  color: var(--color-navy-800);
+}
+
+.prep-tip-box p {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.schedule-day {
+  margin-bottom: 1.5rem;
+}
+
+.schedule-day-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  padding: 0.35rem 0.9rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-navy-900);
+  color: var(--color-white);
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+}
+
+.timeline-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.timeline-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+  padding: 1.15rem 1.25rem;
+  background-color: var(--color-white);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xs);
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+@media (min-width: 600px) {
+  .timeline-item {
+    grid-template-columns: 140px 1fr auto;
+    align-items: start;
+    gap: 1.1rem;
+  }
+}
+
+.timeline-item.is-critical {
+  background-color: var(--color-warn-bg);
+  border-color: var(--color-warn-border);
+}
+
+.timeline-item.is-fasting {
+  background-color: var(--color-danger-bg);
+  border-color: var(--color-danger-border);
+}
+
+.timeline-item.is-done {
+  background-color: #F8FAFC;
+  border-color: #94A3B8;
+}
+
+.timeline-item.is-done .timeline-step-title {
+  text-decoration: line-through;
+  color: var(--color-text-muted);
+}
+
+.timeline-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  align-self: start;
+  padding: 0.35rem 0.7rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface-2);
+  color: var(--color-navy-900);
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.timeline-item.is-critical .timeline-time {
+  background-color: #FDE68A;
+  color: var(--color-warn-text);
+}
+
+.timeline-item.is-fasting .timeline-time {
+  background-color: #FECACA;
+  color: var(--color-danger-text);
+}
+
+.timeline-content {
+  min-width: 0;
+}
+
+.timeline-step-title {
+  margin: 0 0 0.35rem;
+  font-size: 1.08rem;
+  color: var(--color-navy-900);
+}
+
+.timeline-item.is-fasting .timeline-step-title {
+  color: var(--color-danger-text);
+}
+
+.timeline-step-desc {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.timeline-hydration {
+  margin: 0.6rem 0 0;
+  padding: 0.55rem 0.8rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-cyan-50);
+  border: 1px solid #BAE6FD;
+  color: var(--color-navy-800);
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+/* Casilla táctil accesible 48x48px para seguimiento */
+.step-check-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  min-width: 48px;
+  padding: 0.35rem 0.65rem;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--color-border);
+  background-color: var(--color-white);
+  cursor: pointer;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--color-navy-800);
+  user-select: none;
+  justify-self: start;
+}
+
+@media (min-width: 600px) {
+  .step-check-label {
+    justify-self: end;
+  }
+}
+
+.step-check-label:hover {
+  border-color: var(--color-blue-700);
+  background-color: var(--color-cyan-50);
+}
+
+.step-checkbox {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--color-blue-700);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* Barra de progreso del paciente */
+.progress-bar-wrap {
+  margin-bottom: 1.25rem;
+  padding: 0.9rem 1.15rem;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.progress-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--color-navy-900);
+}
+
+.progress-track {
+  width: 100%;
+  height: 10px;
+  background-color: #DCE6F1;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--color-blue-700), var(--color-cyan-500));
+  border-radius: var(--radius-pill);
+  transition: width var(--transition-smooth);
+}
+
+/* ==========================================================================
+   4. Alertas Importantes y Contraindicaciones
+   ========================================================================== */
+.alert-card {
+  padding: 1.35rem 1.45rem;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-warn-bg);
+  border: 2px solid var(--color-warn-border);
+  margin-bottom: 1.25rem;
+}
+
+.alert-card-title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 0.75rem;
+  font-size: 1.15rem;
+  color: var(--color-warn-text);
+}
+
+.alert-list {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  color: var(--color-text-primary);
+}
+
+.doctor-banner {
+  padding: 1.25rem 1.4rem;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-navy-900);
+  color: var(--color-white);
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.doctor-banner-icon {
+  color: #7DD3FC;
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+}
+
+.doctor-banner h3 {
+  margin: 0 0 0.3rem;
+  font-size: 1.08rem;
+  color: var(--color-white);
+}
+
+.doctor-banner p {
+  margin: 0;
+  color: #E0F2FE;
+  font-size: 0.96rem;
+}
+
+/* ==========================================================================
+   Acordeón de Preguntas Frecuentes (aria-expanded)
+   ========================================================================== */
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.faq-item {
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-white);
+  overflow: hidden;
+}
+
+.faq-trigger {
+  width: 100%;
+  min-height: 54px;
+  padding: 0.95rem 1.15rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  background: transparent;
+  border: 0;
+  text-align: left;
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--color-navy-900);
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+}
+
+.faq-trigger:hover {
+  background-color: var(--color-surface);
+}
+
+.faq-chevron {
+  flex-shrink: 0;
+  color: var(--color-blue-700);
+  transition: transform var(--transition-fast);
+}
+
+.faq-trigger[aria-expanded="true"] .faq-chevron {
+  transform: rotate(180deg);
+}
+
+.faq-panel {
+  padding: 0 1.15rem 1.15rem;
+  color: var(--color-text-secondary);
+  border-top: 1px solid #E2E8F0;
+}
+
+.faq-panel p {
+  margin: 0.85rem 0 0;
+}
+
+/* ==========================================================================
+   Footer accesible en todas las vistas
+   ========================================================================== */
+.site-footer {
+  margin-top: auto;
+  background-color: var(--color-navy-950);
+  color: #E2E8F0;
+  border-top: 3px solid var(--color-cyan-500);
+  padding-block: 2rem;
+}
+
+.footer-inner {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  align-items: end;
+}
+
+@media (min-width: 760px) {
+  .footer-inner {
+    grid-template-columns: 2fr 1fr;
+  }
+}
+
+.footer-heading {
+  margin: 0 0 0.45rem;
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #7DD3FC;
+}
+
+.footer-disclaimer p {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: #E2E8F0;
+}
+
+.footer-credit {
+  padding-top: 1rem;
+  border-top: 1px solid rgba(148, 163, 184, 0.3);
+}
+
+@media (min-width: 760px) {
+  .footer-credit {
+    padding-top: 0;
+    border-top: 0;
+    text-align: right;
+  }
+}
+
+.credit-line {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+  color: var(--color-white);
+}
+
+.credit-sub {
+  margin: 0;
+  font-size: 0.84rem;
+  color: #BAE6FD;
+}
+
+/* ==========================================================================
+   Respeto estricto de prefers-reduced-motion
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .med-card:hover,
+  .med-card:hover .med-card-visual svg,
+  .btn:active {
+    transform: none !important;
+  }
+}
+
+/* ==========================================================================
+   Estilos optimizados para impresión / Guardar en PDF
+   ========================================================================== */
+@media print {
+  @page {
+    margin: 1.4cm;
+    size: A4 portrait;
+  }
+
+  body {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    font-size: 11pt;
+    line-height: 1.45;
+  }
+
+  .skip-link,
+  .a11y-toolbar,
+  .no-print,
+  .step-check-label,
+  .progress-bar-wrap,
+  .shift-tablist {
+    display: none !important;
+  }
+
+  .site-header {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    border-bottom: 2px solid #003366 !important;
+  }
+
+  .header-kicker,
+  .header-site-name {
+    color: #000000 !important;
+  }
+
+  .header-badge {
+    border-color: #003366 !important;
+    color: #003366 !important;
+    background: #FFFFFF !important;
+  }
+
+  .site-main {
+    background: #FFFFFF !important;
+  }
+
+  .detail-hero,
+  .diet-card,
+  .timeline-item,
+  .alert-card,
+  .doctor-banner,
+  .faq-item,
+  .shift-panel-box {
+    box-shadow: none !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .detail-hero {
+    grid-template-columns: 180px 1fr !important;
+    padding: 1rem !important;
+    border: 1px solid #333333 !important;
+  }
+
+  .print-shift-badge {
+    display: block !important;
+    font-weight: 700;
+    font-size: 12pt;
+    margin-bottom: 0.5rem;
+    color: #003366;
+  }
+
+  .diet-grid {
+    grid-template-columns: 1fr 1fr !important;
+  }
+
+  .doctor-banner {
+    background: #F4F7FA !important;
+    color: #000000 !important;
+    border: 1.5px solid #003366 !important;
+  }
+
+  .doctor-banner h3,
+  .doctor-banner p {
+    color: #000000 !important;
+  }
+
+  /* Expandir FAQs en versión impresa */
+  .faq-panel[hidden] {
+    display: block !important;
+  }
+
+  .faq-chevron {
+    display: none !important;
+  }
+
+  .site-footer {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    border-top: 1.5px solid #333333 !important;
+    padding-block: 1rem !important;
+  }
+
+  .footer-heading,
+  .footer-disclaimer p,
+  .credit-line,
+  .credit-sub {
+    color: #000000 !important;
+  }
+}
+
+.print-shift-badge {
+  display: none;
+}

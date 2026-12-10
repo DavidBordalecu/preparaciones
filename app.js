@@ -1,0 +1,750 @@
+/**
+ * app.js — Controlador SPA ligero y accesible (WCAG 2.1 AA)
+ * Gestiona el selector de medicación, navegación con historial, selector de turno
+ * (WAI-ARIA tablist), progreso del paciente, acordeón FAQ y anuncios para lectores de pantalla.
+ */
+
+(function () {
+  'use strict';
+
+  const { medications, commonFaqs, getPackagingSvg } = window.ColonPrepData;
+
+  /* ========================================================================
+     Referencias al DOM y estado de la aplicación
+     ======================================================================== */
+  const els = {
+    announcer: document.getElementById('anunciador-sr'),
+    selectorView: document.getElementById('vista-selector'),
+    detailView: document.getElementById('vista-detalle'),
+    selectorTitle: document.getElementById('titulo-selector'),
+    medGrid: document.getElementById('grilla-medicamentos'),
+    detailContent: document.getElementById('detalle-contenido'),
+    btnBack: document.getElementById('btn-volver'),
+    btnPrint: document.getElementById('btn-imprimir'),
+    btnFontNormal: document.getElementById('btn-font-normal'),
+    btnFontLarge: document.getElementById('btn-font-large')
+  };
+
+  const state = {
+    activeMedId: null,
+    activeShift: 'manana',
+    lastTriggerMedId: null,
+    completedSteps: loadCompletedSteps()
+  };
+
+  /* ========================================================================
+     Utilidades de accesibilidad y almacenamiento
+     ======================================================================== */
+
+  /**
+   * Anuncia un mensaje de forma cortés a lectores de pantalla (NVDA, JAWS, VoiceOver, TalkBack).
+   * Limpia brevemente el nodo para garantizar la re-lectura de textos similares.
+   */
+  function announce(message) {
+    if (!els.announcer) return;
+    if (els.announcer.textContent === message) {
+      els.announcer.textContent = '';
+      window.requestAnimationFrame(() => {
+        els.announcer.textContent = message;
+      });
+    } else {
+      els.announcer.textContent = message;
+    }
+  }
+
+  /** Escapa cadenas de texto para inserción segura en HTML. */
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function loadCompletedSteps() {
+    try {
+      const raw = window.sessionStorage.getItem('colonprep_steps_v1');
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function saveCompletedSteps() {
+    try {
+      window.sessionStorage.setItem('colonprep_steps_v1', JSON.stringify(state.completedSteps));
+    } catch {
+      // Silencioso si el navegador bloquea storage en modo privado
+    }
+  }
+
+  /* ========================================================================
+     Preferencia de tamaño de texto para usuarios con baja visión
+     ======================================================================== */
+  function applyFontScale(isLarge, shouldAnnounce = false) {
+    document.documentElement.classList.toggle('font-large', isLarge);
+    els.btnFontNormal.setAttribute('aria-pressed', String(!isLarge));
+    els.btnFontLarge.setAttribute('aria-pressed', String(isLarge));
+
+    try {
+      window.localStorage.setItem('colonprep_font_large', isLarge ? '1' : '0');
+    } catch {
+      // Ignorar si localStorage no está disponible
+    }
+
+    if (shouldAnnounce) {
+      announce(isLarge ? 'Tamaño de texto cambiado a grande.' : 'Tamaño de texto restaurado a normal.');
+    }
+  }
+
+  function initFontControls() {
+    let savedLarge = false;
+    try {
+      savedLarge = window.localStorage.getItem('colonprep_font_large') === '1';
+    } catch {
+      savedLarge = false;
+    }
+    applyFontScale(savedLarge, false);
+
+    els.btnFontNormal.addEventListener('click', () => applyFontScale(false, true));
+    els.btnFontLarge.addEventListener('click', () => applyFontScale(true, true));
+  }
+
+  /* ========================================================================
+     Renderizado Vista 1: Grilla de tarjetas de medicación
+     ======================================================================== */
+  function renderMedicationCards() {
+    const cardsMarkup = medications
+      .map((med) => {
+        const svg = getPackagingSvg(med.id, 'card');
+        return `
+          <article class="med-card" aria-labelledby="card-title-${med.id}">
+            <div class="med-card-visual">
+              ${svg}
+            </div>
+            <div class="med-card-body">
+              <span class="med-presentation-tag">${escapeHtml(med.presentation)}</span>
+              <h2 id="card-title-${med.id}" class="med-card-title">${escapeHtml(med.name)}</h2>
+              <p class="med-card-active">${escapeHtml(med.activeIngredient)}</p>
+              <p class="med-card-meta">${escapeHtml(med.shortMeta)}</p>
+              <div class="med-card-footer">
+                <button
+                  type="button"
+                  class="btn btn-primary"
+                  data-select-med="${med.id}"
+                  aria-label="Ver guía de preparación para ${escapeHtml(med.name)}"
+                >
+                  <span>Ver guía de preparación</span>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                    <path d="M5 12h14M13 5l7 7-7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      })
+      .join('');
+
+    els.medGrid.innerHTML = cardsMarkup;
+
+    // Delegación de clics para seleccionar un medicamento
+    els.medGrid.addEventListener('click', (event) => {
+      const btn = event.target.closest('[data-select-med]');
+      if (!btn) return;
+      const medId = btn.getAttribute('data-select-med');
+      openMedication(medId, { pushHistory: true });
+    });
+  }
+
+  /* ========================================================================
+     Renderizado Vista 2: Detalle de preparación del medicamento
+     ======================================================================== */
+  function renderDetailView(med) {
+    const svg = getPackagingSvg(med.id, 'detail');
+    const currentShiftData = med.shifts[state.activeShift] || med.shifts.manana;
+
+    const factsHtml = med.facts
+      .map(
+        (fact) => `
+          <div class="key-fact">
+            <dt>${escapeHtml(fact.label)}</dt>
+            <dd>${escapeHtml(fact.value)}</dd>
+          </div>
+        `
+      )
+      .join('');
+
+    const allowedHtml = med.diet.allowed
+      .map((item) => `<li>${escapeHtml(item)}</li>`)
+      .join('');
+
+    const forbiddenHtml = med.diet.forbidden
+      .map((item) => `<li>${escapeHtml(item)}</li>`)
+      .join('');
+
+    const warningsHtml = med.warnings
+      .map((w) => `<li>${escapeHtml(w)}</li>`)
+      .join('');
+
+    const faqsHtml = commonFaqs
+      .map(
+        (faq) => `
+          <div class="faq-item">
+            <h3 style="margin:0;">
+              <button
+                type="button"
+                class="faq-trigger"
+                aria-expanded="false"
+                aria-controls="faq-panel-${faq.id}"
+                id="faq-btn-${faq.id}"
+              >
+                <span>${escapeHtml(faq.question)}</span>
+                <svg class="faq-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                  <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </h3>
+            <div id="faq-panel-${faq.id}" class="faq-panel" role="region" aria-labelledby="faq-btn-${faq.id}" hidden>
+              <p>${escapeHtml(faq.answer)}</p>
+            </div>
+          </div>
+        `
+      )
+      .join('');
+
+    els.detailContent.innerHTML = `
+      <!-- Cabecera del medicamento con ilustración y datos clave -->
+      <header class="detail-hero">
+        <div class="detail-packaging-box">
+          ${svg}
+          <p class="detail-packaging-caption">${escapeHtml(med.boxCaption)}</p>
+        </div>
+
+        <div>
+          <span class="med-presentation-tag">${escapeHtml(med.presentation)}</span>
+          <h1 id="titulo-detalle" class="detail-title" tabindex="-1">
+            Preparación con ${escapeHtml(med.name)}
+          </h1>
+          <p class="detail-active-principle">${escapeHtml(med.activeIngredient)}</p>
+          <p class="detail-summary">${escapeHtml(med.summary)}</p>
+          <dl class="key-facts" aria-label="Resumen clave de la preparación">
+            ${factsHtml}
+          </dl>
+        </div>
+      </header>
+
+      <!-- PASO 1: Selector de turno (WAI-ARIA Tablist) -->
+      <section class="guide-section" aria-labelledby="sec-turno">
+        <h2 id="sec-turno" class="section-heading">
+          <span class="section-step-badge" aria-hidden="true">1</span>
+          <span>Elegí el horario de tu estudio</span>
+        </h2>
+        <p class="section-lead">
+          Los horarios de las comidas y las tomas cambian según si tu colonoscopía es por la mañana o por la tarde.
+        </p>
+
+        <div class="shift-panel-box">
+          <p id="print-shift-indicator" class="print-shift-badge">
+            Esquema seleccionado: ${escapeHtml(currentShiftData.label)} (${escapeHtml(currentShiftData.description)})
+          </p>
+
+          <div class="shift-tablist" role="tablist" aria-label="Turno del estudio de colonoscopía">
+            <button
+              type="button"
+              role="tab"
+              id="tab-manana"
+              class="shift-tab"
+              aria-selected="${state.activeShift === 'manana'}"
+              aria-controls="panel-esquema"
+              tabindex="${state.activeShift === 'manana' ? '0' : '-1'}"
+              data-shift="manana"
+            >
+              <span class="shift-tab-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" focusable="false">
+                  <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2"/>
+                  <path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <span class="shift-tab-text">
+                <span class="shift-tab-title">Turno Mañana</span>
+                <span class="shift-tab-desc">${escapeHtml(med.shifts.manana.description)}</span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              id="tab-tarde"
+              class="shift-tab"
+              aria-selected="${state.activeShift === 'tarde'}"
+              aria-controls="panel-esquema"
+              tabindex="${state.activeShift === 'tarde' ? '0' : '-1'}"
+              data-shift="tarde"
+            >
+              <span class="shift-tab-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" focusable="false">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span class="shift-tab-text">
+                <span class="shift-tab-title">Turno Tarde</span>
+                <span class="shift-tab-desc">${escapeHtml(med.shifts.tarde.description)}</span>
+              </span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PASO 2: Dieta Previa -->
+      <section class="guide-section" aria-labelledby="sec-dieta">
+        <h2 id="sec-dieta" class="section-heading">
+          <span class="section-step-badge" aria-hidden="true">2</span>
+          <span>Dieta previa: qué comer y qué evitar</span>
+        </h2>
+        <p class="section-lead">
+          Cumplir una dieta libre de fibras y residuos es tan importante como tomar correctamente el medicamento.
+        </p>
+
+        <div class="diet-grid">
+          <article class="diet-card diet-card-allowed" aria-labelledby="dieta-si">
+            <div class="diet-card-header">
+              <span class="diet-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" focusable="false">
+                  <path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <h3 id="dieta-si" class="diet-card-title">Sí podés consumir</h3>
+            </div>
+            <ul class="diet-list">
+              ${allowedHtml}
+            </ul>
+          </article>
+
+          <article class="diet-card diet-card-forbidden" aria-labelledby="dieta-no">
+            <div class="diet-card-header">
+              <span class="diet-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" focusable="false">
+                  <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <h3 id="dieta-no" class="diet-card-title">Prohibido consumir</h3>
+            </div>
+            <ul class="diet-list">
+              ${forbiddenHtml}
+            </ul>
+          </article>
+        </div>
+
+        <div class="diet-note" role="note">
+          <strong>Importante sobre la dieta:</strong> ${escapeHtml(med.diet.note)}
+        </div>
+      </section>
+
+      <!-- PASO 3: Esquema de Tomas Cronológico -->
+      <section class="guide-section" aria-labelledby="sec-esquema">
+        <h2 id="sec-esquema" class="section-heading">
+          <span class="section-step-badge" aria-hidden="true">3</span>
+          <span>Esquema de tomas paso a paso</span>
+        </h2>
+        <p class="section-lead">
+          Podés marcar cada paso a medida que lo completás para evitar olvidos durante la preparación.
+        </p>
+
+        <div class="prep-tip-box">
+          <h3>${escapeHtml(med.prepTip.title)}</h3>
+          <p>${escapeHtml(med.prepTip.text)}</p>
+        </div>
+
+        <!-- Panel dinámico del turno seleccionado -->
+        <div
+          id="panel-esquema"
+          role="tabpanel"
+          aria-labelledby="tab-${state.activeShift}"
+          tabindex="0"
+        ></div>
+      </section>
+
+      <!-- PASO 4: Alertas Importantes y Contraindicaciones -->
+      <section class="guide-section" aria-labelledby="sec-alertas">
+        <h2 id="sec-alertas" class="section-heading">
+          <span class="section-step-badge" aria-hidden="true">4</span>
+          <span>Alertas importantes y contraindicaciones</span>
+        </h2>
+
+        <div class="alert-card" role="region" aria-labelledby="titulo-precauciones">
+          <h3 id="titulo-precauciones" class="alert-card-title">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M12 9v4M12 17h.01" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+            <span>Precauciones generales de ${escapeHtml(med.name)}</span>
+          </h3>
+          <ul class="alert-list">
+            ${warningsHtml}
+          </ul>
+        </div>
+
+        <div class="doctor-banner" role="note">
+          <div class="doctor-banner-icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" focusable="false">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <h3>Seguí siempre las indicaciones de tu gastroenterólogo</h3>
+            <p>
+              Los horarios aquí detallados corresponden a los esquemas orientativos estándar. Si tu médico o centro de endoscopía te entregó un instructivo con horarios o dosis adaptadas a tu caso clínico, seguí exactamente esa indicación.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Preguntas frecuentes accesibles (acordeón con aria-expanded) -->
+      <section class="guide-section" aria-labelledby="sec-faq">
+        <h2 id="sec-faq" class="section-heading">
+          <span>Preguntas frecuentes y consejos prácticos</span>
+        </h2>
+        <div class="faq-list">
+          ${faqsHtml}
+        </div>
+      </section>
+    `;
+
+    renderSchedulePanel(med);
+    bindDetailInteractions(med);
+  }
+
+  /**
+   * Renderiza el cronograma del turno activo (Mañana o Tarde) y la barra de progreso.
+   */
+  function renderSchedulePanel(med) {
+    const panel = document.getElementById('panel-esquema');
+    const printBadge = document.getElementById('print-shift-indicator');
+    if (!panel) return;
+
+    const shiftData = med.shifts[state.activeShift] || med.shifts.manana;
+    panel.setAttribute('aria-labelledby', `tab-${state.activeShift}`);
+
+    if (printBadge) {
+      printBadge.textContent = `Esquema seleccionado: ${shiftData.label} (${shiftData.description})`;
+    }
+
+    const allSteps = shiftData.days.flatMap((d) => d.steps);
+    const completedCount = allSteps.filter((s) => Boolean(state.completedSteps[s.id])).length;
+    const totalCount = allSteps.length;
+    const pct = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
+
+    const daysHtml = shiftData.days
+      .map((day) => {
+        const stepsHtml = day.steps
+          .map((step) => {
+            const isDone = Boolean(state.completedSteps[step.id]);
+            const itemClasses = [
+              'timeline-item',
+              step.critical ? 'is-critical' : '',
+              step.fasting ? 'is-fasting' : '',
+              isDone ? 'is-done' : ''
+            ]
+              .filter(Boolean)
+              .join(' ');
+
+            const hydrationHtml = step.hydration
+              ? `<p class="timeline-hydration">${escapeHtml(step.hydration)}</p>`
+              : '';
+
+            return `
+              <li class="${itemClasses}" data-step-item="${step.id}">
+                <div class="timeline-time">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                    <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/>
+                    <path d="M12 7v5l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                  <span>${escapeHtml(step.time)}</span>
+                </div>
+
+                <div class="timeline-content">
+                  <h4 class="timeline-step-title">${escapeHtml(step.title)}</h4>
+                  <p class="timeline-step-desc">${escapeHtml(step.desc)}</p>
+                  ${hydrationHtml}
+                </div>
+
+                <label class="step-check-label">
+                  <input
+                    type="checkbox"
+                    class="step-checkbox"
+                    data-step-check="${step.id}"
+                    ${isDone ? 'checked' : ''}
+                    aria-label="Marcar como completado: ${escapeHtml(step.title)}"
+                  >
+                  <span>Listo</span>
+                </label>
+              </li>
+            `;
+          })
+          .join('');
+
+        return `
+          <div class="schedule-day">
+            <h3 class="schedule-day-title">${escapeHtml(day.dayTitle)}</h3>
+            <ol class="timeline-list">
+              ${stepsHtml}
+            </ol>
+          </div>
+        `;
+      })
+      .join('');
+
+    panel.innerHTML = `
+      <div class="progress-bar-wrap">
+        <div class="progress-header">
+          <span>Progreso en ${escapeHtml(shiftData.label)}</span>
+          <span id="progress-counter">${completedCount} de ${totalCount} pasos completados</span>
+        </div>
+        <div
+          class="progress-track"
+          role="progressbar"
+          aria-label="Progreso de pasos de preparación completados"
+          aria-valuemin="0"
+          aria-valuemax="${totalCount}"
+          aria-valuenow="${completedCount}"
+        >
+          <div class="progress-fill" style="width: ${pct}%;"></div>
+        </div>
+      </div>
+      ${daysHtml}
+    `;
+  }
+
+  /**
+   * Vincula los eventos accesibles dentro de la vista de detalle:
+   * - Pestañas de turno (clic y flechas Izquierda/Derecha/Home/End según WAI-ARIA)
+   * - Casillas de seguimiento de pasos
+   * - Acordeón de preguntas frecuentes (aria-expanded)
+   */
+  function bindDetailInteractions(med) {
+    const tablist = els.detailContent.querySelector('.shift-tablist');
+    const tabs = Array.from(els.detailContent.querySelectorAll('[role="tab"]'));
+
+    function activateShift(shiftKey, moveFocus = false) {
+      if (!med.shifts[shiftKey] || state.activeShift === shiftKey) return;
+      state.activeShift = shiftKey;
+
+      tabs.forEach((tab) => {
+        const selected = tab.dataset.shift === shiftKey;
+        tab.setAttribute('aria-selected', String(selected));
+        tab.setAttribute('tabindex', selected ? '0' : '-1');
+        if (selected && moveFocus) {
+          tab.focus();
+        }
+      });
+
+      renderSchedulePanel(med);
+      announce(`Esquema actualizado a ${med.shifts[shiftKey].label} para ${med.name}.`);
+    }
+
+    if (tablist) {
+      tablist.addEventListener('click', (event) => {
+        const tab = event.target.closest('[role="tab"]');
+        if (!tab) return;
+        activateShift(tab.dataset.shift, false);
+      });
+
+      tablist.addEventListener('keydown', (event) => {
+        const currentIndex = tabs.indexOf(document.activeElement);
+        if (currentIndex === -1) return;
+
+        let nextIndex = null;
+        if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+          nextIndex = (currentIndex + 1) % tabs.length;
+        } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+          nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+        } else if (event.key === 'Home') {
+          nextIndex = 0;
+        } else if (event.key === 'End') {
+          nextIndex = tabs.length - 1;
+        }
+
+        if (nextIndex !== null) {
+          event.preventDefault();
+          activateShift(tabs[nextIndex].dataset.shift, true);
+        }
+      });
+    }
+
+    // Delegación de casillas de progreso en el panel del esquema
+    const schedulePanel = document.getElementById('panel-esquema');
+    if (schedulePanel) {
+      schedulePanel.addEventListener('change', (event) => {
+        const checkbox = event.target.closest('[data-step-check]');
+        if (!checkbox) return;
+
+        const stepId = checkbox.getAttribute('data-step-check');
+        state.completedSteps[stepId] = checkbox.checked;
+        saveCompletedSteps();
+
+        const li = checkbox.closest('[data-step-item]');
+        if (li) {
+          li.classList.toggle('is-done', checkbox.checked);
+        }
+
+        updateProgressBar(med);
+        announce(
+          checkbox.checked
+            ? 'Paso marcado como completado.'
+            : 'Paso desmarcado.'
+        );
+      });
+    }
+
+    // Acordeón FAQ con aria-expanded
+    const faqTriggers = els.detailContent.querySelectorAll('.faq-trigger');
+    faqTriggers.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const expanded = btn.getAttribute('aria-expanded') === 'true';
+        const panelId = btn.getAttribute('aria-controls');
+        const panel = document.getElementById(panelId);
+        if (!panel) return;
+
+        btn.setAttribute('aria-expanded', String(!expanded));
+        panel.hidden = expanded;
+      });
+    });
+  }
+
+  function updateProgressBar(med) {
+    const shiftData = med.shifts[state.activeShift] || med.shifts.manana;
+    const allSteps = shiftData.days.flatMap((d) => d.steps);
+    const completedCount = allSteps.filter((s) => Boolean(state.completedSteps[s.id])).length;
+    const totalCount = allSteps.length;
+    const pct = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
+
+    const counter = document.getElementById('progress-counter');
+    const track = els.detailContent.querySelector('.progress-track');
+    const fill = els.detailContent.querySelector('.progress-fill');
+
+    if (counter) {
+      counter.textContent = `${completedCount} de ${totalCount} pasos completados`;
+    }
+    if (track) {
+      track.setAttribute('aria-valuenow', String(completedCount));
+      track.setAttribute('aria-valuemax', String(totalCount));
+    }
+    if (fill) {
+      fill.style.width = `${pct}%`;
+    }
+  }
+
+  /* ========================================================================
+     Navegación SPA con historial navegable y gestión del foco
+     ======================================================================== */
+  function openMedication(medId, { pushHistory = true, silent = false } = {}) {
+    const med = medications.find((item) => item.id === medId);
+    if (!med) {
+      showSelector({ pushHistory: false, silent: true });
+      return;
+    }
+
+    state.activeMedId = med.id;
+    state.lastTriggerMedId = med.id;
+    state.activeShift = 'manana';
+
+    renderDetailView(med);
+
+    els.selectorView.hidden = true;
+    els.detailView.hidden = false;
+
+    document.title = `Preparación con ${med.name} — Colonoscopía`;
+
+    if (pushHistory) {
+      const targetHash = `#medicamento/${med.id}`;
+      if (window.location.hash !== targetHash) {
+        window.history.pushState({ medId: med.id }, '', targetHash);
+      }
+    }
+
+    window.scrollTo({ top: 0, behavior: 'auto' });
+
+    const detailHeading = document.getElementById('titulo-detalle');
+    if (detailHeading) {
+      detailHeading.focus({ preventScroll: true });
+    }
+
+    if (!silent) {
+      announce(`Mostrando guía de preparación para ${med.name}. Turno Mañana seleccionado.`);
+    }
+  }
+
+  function showSelector({ pushHistory = true, silent = false, restoreFocus = true } = {}) {
+    const previousMedId = state.lastTriggerMedId;
+    state.activeMedId = null;
+
+    els.detailView.hidden = true;
+    els.selectorView.hidden = false;
+
+    document.title = 'Preparación para Colonoscopía — Guía para Pacientes';
+
+    if (pushHistory && window.location.hash) {
+      window.history.pushState({ medId: null }, '', window.location.pathname + window.location.search);
+    }
+
+    if (restoreFocus) {
+      const triggerBtn = previousMedId
+        ? els.medGrid.querySelector(`[data-select-med="${previousMedId}"]`)
+        : null;
+
+      if (triggerBtn) {
+        triggerBtn.focus();
+      } else if (els.selectorTitle) {
+        els.selectorTitle.focus();
+      }
+    }
+
+    if (!silent) {
+      announce('Volviste al listado de medicamentos para preparación de colonoscopía.');
+    }
+  }
+
+  function syncRouteFromUrl({ silent = false } = {}) {
+    const match = window.location.hash.match(/^#medicamento\/([a-z0-9-]+)$/i);
+    if (match) {
+      const medId = match[1].toLowerCase();
+      if (medications.some((m) => m.id === medId)) {
+        openMedication(medId, { pushHistory: false, silent });
+        return;
+      }
+    }
+    showSelector({ pushHistory: false, silent, restoreFocus: !silent });
+  }
+
+  /* ========================================================================
+     Inicialización
+     ======================================================================== */
+  function init() {
+    initFontControls();
+    renderMedicationCards();
+
+    els.btnBack.addEventListener('click', () => {
+      showSelector({ pushHistory: true, silent: false, restoreFocus: true });
+    });
+
+    els.btnPrint.addEventListener('click', () => {
+      window.print();
+    });
+
+    window.addEventListener('popstate', () => {
+      syncRouteFromUrl({ silent: false });
+    });
+
+    window.addEventListener('hashchange', () => {
+      syncRouteFromUrl({ silent: false });
+    });
+
+    // Sincronizar ruta inicial si el paciente abrió un enlace directo con hash
+    syncRouteFromUrl({ silent: true });
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+})();

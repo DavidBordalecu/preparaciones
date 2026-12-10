@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Guía clara, accesible y paso a paso para pacientes que realizan preparaciones para colonoscopía según la medicación recetada por su médico.">
+  <meta name="theme-color" content="#0A2540">
+  <title>Preparación para Colonoscopía — Guía para Pacientes</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230A2540'/%3E%3Cpath d='M16 8v16M8 16h16' stroke='%2300A8E8' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E">
+
+  <!-- Tipografía de alta legibilidad para baja visión (Atkinson Hyperlegible) e Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Enlace de salto para navegación por teclado y lectores de pantalla -->
+  <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+
+  <!-- Región viva global para anunciar cambios de vista, turno y estado -->
+  <div id="anunciador-sr" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Encabezado institucional clínico (sin logotipos ni marcas registradas) -->
+  <header class="site-header" role="banner">
+    <div class="container header-inner">
+      <div class="header-brand">
+        <span class="header-badge" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" focusable="false">
+            <rect x="2" y="2" width="20" height="20" rx="6" stroke="currentColor" stroke-width="2"/>
+            <path d="M12 7v10M7 12h10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <div class="header-identity">
+          <span class="header-kicker">Guía Clínica para Pacientes</span>
+          <span class="header-site-name">Endoscopía Digestiva</span>
+        </div>
+      </div>
+
+      <!-- Controles accesibles de lectura para baja visión -->
+      <div class="a11y-toolbar" role="group" aria-label="Ajustes de lectura">
+        <button
+          type="button"
+          id="btn-font-normal"
+          class="a11y-btn"
+          aria-pressed="true"
+          aria-label="Tamaño de texto normal"
+        >
+          <span aria-hidden="true">A</span>
+          <span class="a11y-btn-label">Normal</span>
+        </button>
+        <button
+          type="button"
+          id="btn-font-large"
+          class="a11y-btn"
+          aria-pressed="false"
+          aria-label="Aumentar tamaño de texto para mejor lectura"
+        >
+          <span aria-hidden="true">A+</span>
+          <span class="a11y-btn-label">Grande</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenido Principal (SPA ligera con vistas accesibles mutuamente excluyentes) -->
+  <main id="contenido-principal" class="site-main" tabindex="-1">
+
+    <!-- ==================== VISTA 1: SELECTOR DE MEDICACIÓN ==================== -->
+    <section id="vista-selector" class="view view-selector" aria-labelledby="titulo-selector">
+      <div class="container">
+        <div class="hero-block">
+          <h1 id="titulo-selector" class="page-title" tabindex="-1">
+            Preparación para Colonoscopía
+          </h1>
+          <p class="page-subtitle">
+            Seleccioná el medicamento que te recetó tu médico
+          </p>
+          <p class="hero-helper">
+            Compará la caja o envase que compraste en la farmacia con las ilustraciones de abajo para acceder al instructivo paso a paso según tu horario de turno.
+          </p>
+        </div>
+
+        <!-- Resumen orientativo rápido de 3 pasos -->
+        <ol class="quick-steps" aria-label="Cómo usar esta guía">
+          <li class="quick-step">
+            <span class="quick-step-num" aria-hidden="true">1</span>
+            <span>Identificá tu envase</span>
+          </li>
+          <li class="quick-step">
+            <span class="quick-step-num" aria-hidden="true">2</span>
+            <span>Elegí turno mañana o tarde</span>
+          </li>
+          <li class="quick-step">
+            <span class="quick-step-num" aria-hidden="true">3</span>
+            <span>Seguí dieta, tomas y ayuno</span>
+          </li>
+        </ol>
+
+        <!-- Grilla adaptable de tarjetas de medicación (renderizada por app.js) -->
+        <section aria-label="Listado de medicamentos disponibles">
+          <div id="grilla-medicamentos" class="med-grid"></div>
+        </section>
+
+        <!-- Nota clínica orientativa al pie del selector -->
+        <aside class="info-callout" aria-labelledby="titulo-aviso-selector">
+          <div class="info-callout-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" focusable="false">
+              <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+              <path d="M12 11v5M12 7.5h.01" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <h2 id="titulo-aviso-selector" class="info-callout-title">¿No encontrás el nombre exacto de tu envase?</h2>
+            <p class="info-callout-text">
+              Verificá el principio activo impreso debajo del nombre en tu caja. Si tu médico indicó un esquema personalizado (por diabetes, insuficiencia renal, anticoagulantes o constipación), priorizá siempre su receta escrita.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== VISTA 2: DETALLE DE PREPARACIÓN ==================== -->
+    <section id="vista-detalle" class="view view-detail" aria-labelledby="titulo-detalle" hidden>
+      <!-- Barra de acciones del detalle (oculta en impresión) -->
+      <nav class="detail-topbar no-print" aria-label="Navegación de la guía de preparación">
+        <div class="container detail-topbar-inner">
+          <button type="button" id="btn-volver" class="btn btn-secondary">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+              <path d="M19 12H5M12 19l-7-7 7-7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Volver al listado</span>
+          </button>
+
+          <button type="button" id="btn-imprimir" class="btn btn-outline">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+              <path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="6" y="14" width="12" height="7" rx="1" stroke="currentColor" stroke-width="2"/>
+            </svg>
+            <span>Imprimir / Guardar PDF</span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Contenedor dinámico del contenido del medicamento -->
+      <div id="detalle-contenido" class="container detail-container"></div>
+    </section>
+
+  </main>
+
+  <!-- Pie de página accesible en todas las vistas -->
+  <footer class="site-footer" role="contentinfo">
+    <div class="container footer-inner">
+      <div class="footer-disclaimer">
+        <h2 class="footer-heading">Aviso médico legal</h2>
+        <p>
+          Esta guía tiene carácter estrictamente informativo y orientativo para ayudar a comprender la preparación intestinal habitual. <strong>No reemplaza el criterio ni las indicaciones escritas de su médico gastroenterólogo</strong>, ni la lectura completa del prospecto del medicamento. Ante cualquier duda, síntoma inusual o condición médica particular, consulte siempre con un profesional de la salud.
+        </p>
+      </div>
+      <div class="footer-credit">
+        <p class="credit-line"><strong>Desarrollado por David Tapia</strong></p>
+        <p class="credit-sub">Accesibilidad Web WCAG 2.1 AA · Diseño Mobile-First Clínico</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="data.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
