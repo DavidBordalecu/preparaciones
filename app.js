@@ -16,20 +16,28 @@
     announcer: document.getElementById('anunciador-sr'),
     selectorView: document.getElementById('vista-selector'),
     detailView: document.getElementById('vista-detalle'),
+    qrView: document.getElementById('vista-qr'),
     selectorTitle: document.getElementById('titulo-selector'),
+    qrTitle: document.getElementById('titulo-qr'),
     medGrid: document.getElementById('grilla-medicamentos'),
     detailContent: document.getElementById('detalle-contenido'),
     btnBack: document.getElementById('btn-volver'),
+    btnBackQr: document.getElementById('btn-volver-qr'),
+    btnOpenQr: document.getElementById('btn-open-qr'),
     btnPrint: document.getElementById('btn-imprimir'),
     btnFontNormal: document.getElementById('btn-font-normal'),
-    btnFontLarge: document.getElementById('btn-font-large')
+    btnFontLarge: document.getElementById('btn-font-large'),
+    btnFontXLarge: document.getElementById('btn-font-xlarge')
   };
 
   const state = {
     activeMedId: null,
+    activeView: 'selector',
     activeShift: 'manana',
     lastTriggerMedId: null,
-    completedSteps: loadCompletedSteps()
+    lastQrReturnTarget: null,
+    completedSteps: loadCompletedSteps(),
+    setQrTarget: null
   };
 
   /* ========================================================================
@@ -80,35 +88,50 @@
   }
 
   /* ========================================================================
-     Preferencia de tamaño de texto para usuarios con baja visión
+     Preferencia de tamaño de texto (3 niveles ascendentes: Normal / Grande / Muy grande)
      ======================================================================== */
-  function applyFontScale(isLarge, shouldAnnounce = false) {
-    document.documentElement.classList.toggle('font-large', isLarge);
-    els.btnFontNormal.setAttribute('aria-pressed', String(!isLarge));
-    els.btnFontLarge.setAttribute('aria-pressed', String(isLarge));
+  function applyFontScale(scale, shouldAnnounce = false) {
+    const validScale = scale === 'xlarge' || scale === 'large' ? scale : 'normal';
+    document.documentElement.classList.toggle('font-large', validScale === 'large');
+    document.documentElement.classList.toggle('font-xlarge', validScale === 'xlarge');
+
+    if (els.btnFontNormal) els.btnFontNormal.setAttribute('aria-pressed', String(validScale === 'normal'));
+    if (els.btnFontLarge) els.btnFontLarge.setAttribute('aria-pressed', String(validScale === 'large'));
+    if (els.btnFontXLarge) els.btnFontXLarge.setAttribute('aria-pressed', String(validScale === 'xlarge'));
 
     try {
-      window.localStorage.setItem('colonprep_font_large', isLarge ? '1' : '0');
+      window.localStorage.setItem('colonprep_font_scale', validScale);
     } catch {
       // Ignorar si localStorage no está disponible
     }
 
     if (shouldAnnounce) {
-      announce(isLarge ? 'Tamaño de texto cambiado a grande.' : 'Tamaño de texto restaurado a normal.');
+      const labels = {
+        normal: 'Tamaño de texto restaurado a normal.',
+        large: 'Tamaño de texto cambiado a grande.',
+        xlarge: 'Tamaño de texto cambiado a muy grande.'
+      };
+      announce(labels[validScale]);
     }
   }
 
   function initFontControls() {
-    let savedLarge = false;
+    let savedScale = 'normal';
     try {
-      savedLarge = window.localStorage.getItem('colonprep_font_large') === '1';
+      const stored = window.localStorage.getItem('colonprep_font_scale');
+      if (stored === 'normal' || stored === 'large' || stored === 'xlarge') {
+        savedScale = stored;
+      } else if (window.localStorage.getItem('colonprep_font_large') === '1') {
+        savedScale = 'large';
+      }
     } catch {
-      savedLarge = false;
+      savedScale = 'normal';
     }
-    applyFontScale(savedLarge, false);
+    applyFontScale(savedScale, false);
 
-    els.btnFontNormal.addEventListener('click', () => applyFontScale(false, true));
-    els.btnFontLarge.addEventListener('click', () => applyFontScale(true, true));
+    if (els.btnFontNormal) els.btnFontNormal.addEventListener('click', () => applyFontScale('normal', true));
+    if (els.btnFontLarge) els.btnFontLarge.addEventListener('click', () => applyFontScale('large', true));
+    if (els.btnFontXLarge) els.btnFontXLarge.addEventListener('click', () => applyFontScale('xlarge', true));
   }
 
   /* ========================================================================
@@ -648,20 +671,23 @@
     }
 
     state.activeMedId = med.id;
+    state.activeView = 'detail';
     state.lastTriggerMedId = med.id;
     state.activeShift = 'manana';
 
     renderDetailView(med);
 
     els.selectorView.hidden = true;
+    if (els.qrView) els.qrView.hidden = true;
     els.detailView.hidden = false;
+    if (els.btnOpenQr) els.btnOpenQr.removeAttribute('aria-current');
 
     document.title = `Preparación con ${med.name} — Colonoscopía`;
 
     if (pushHistory) {
       const targetHash = `#medicamento/${med.id}`;
       if (window.location.hash !== targetHash) {
-        window.history.pushState({ medId: med.id }, '', targetHash);
+        window.history.pushState({ view: 'detail', medId: med.id }, '', targetHash);
       }
     }
 
@@ -677,28 +703,71 @@
     }
   }
 
+  function openQrView({ pushHistory = true, silent = false, presetMedId = null } = {}) {
+    if (!els.qrView) return;
+
+    const targetPreset = presetMedId !== null ? presetMedId : (state.activeView === 'detail' ? state.activeMedId : '');
+    state.activeView = 'qr';
+    state.lastQrReturnTarget = 'qr-btn';
+
+    els.selectorView.hidden = true;
+    els.detailView.hidden = true;
+    els.qrView.hidden = false;
+    if (els.btnOpenQr) els.btnOpenQr.setAttribute('aria-current', 'page');
+
+    if (typeof state.setQrTarget === 'function' && targetPreset !== null) {
+      state.setQrTarget(targetPreset);
+    }
+
+    document.title = 'Generador de código QR — Preparación para Colonoscopía';
+
+    if (pushHistory) {
+      if (window.location.hash !== '#qr') {
+        window.history.pushState({ view: 'qr' }, '', '#qr');
+      }
+    }
+
+    window.scrollTo({ top: 0, behavior: 'auto' });
+
+    if (els.qrTitle) {
+      els.qrTitle.focus({ preventScroll: true });
+    }
+
+    if (!silent) {
+      announce('Mostrando generador de código QR para consultorio.');
+    }
+  }
+
   function showSelector({ pushHistory = true, silent = false, restoreFocus = true } = {}) {
+    const cameFromQr = state.activeView === 'qr';
     const previousMedId = state.lastTriggerMedId;
     state.activeMedId = null;
+    state.activeView = 'selector';
 
     els.detailView.hidden = true;
+    if (els.qrView) els.qrView.hidden = true;
     els.selectorView.hidden = false;
+    if (els.btnOpenQr) els.btnOpenQr.removeAttribute('aria-current');
 
     document.title = 'Preparación para Colonoscopía — Guía para Pacientes';
 
     if (pushHistory && window.location.hash) {
-      window.history.pushState({ medId: null }, '', window.location.pathname + window.location.search);
+      window.history.pushState({ view: 'selector', medId: null }, '', window.location.pathname + window.location.search);
     }
 
     if (restoreFocus) {
-      const triggerBtn = previousMedId
-        ? els.medGrid.querySelector(`[data-select-med="${previousMedId}"]`)
-        : null;
+      if (cameFromQr && els.btnOpenQr) {
+        els.btnOpenQr.focus();
+      } else {
+        const triggerBtn = previousMedId
+          ? els.medGrid.querySelector(`[data-select-med="${previousMedId}"]`)
+          : null;
 
-      if (triggerBtn) {
-        triggerBtn.focus();
-      } else if (els.selectorTitle) {
-        els.selectorTitle.focus();
+        if (triggerBtn) {
+          triggerBtn.focus();
+        } else if (els.selectorTitle) {
+          els.selectorTitle.focus();
+        }
       }
     }
 
@@ -708,6 +777,10 @@
   }
 
   function syncRouteFromUrl({ silent = false } = {}) {
+    if (window.location.hash.toLowerCase() === '#qr') {
+      openQrView({ pushHistory: false, silent, presetMedId: '' });
+      return;
+    }
     const match = window.location.hash.match(/^#medicamento\/([a-z0-9-]+)$/i);
     if (match) {
       const medId = match[1].toLowerCase();
@@ -914,6 +987,11 @@
     btnCopy.addEventListener('click', copyUrl);
     btnPrintQr.addEventListener('click', printQrPoster);
 
+    state.setQrTarget = (medId) => {
+      selectTarget.value = medId || '';
+      updateQr(false);
+    };
+
     updateQr(false);
   }
 
@@ -936,6 +1014,22 @@
     els.btnBack.addEventListener('click', () => {
       showSelector({ pushHistory: true, silent: false, restoreFocus: true });
     });
+
+    if (els.btnBackQr) {
+      els.btnBackQr.addEventListener('click', () => {
+        showSelector({ pushHistory: true, silent: false, restoreFocus: true });
+      });
+    }
+
+    if (els.btnOpenQr) {
+      els.btnOpenQr.addEventListener('click', () => {
+        if (state.activeView === 'qr') {
+          showSelector({ pushHistory: true, silent: false, restoreFocus: true });
+        } else {
+          openQrView({ pushHistory: true, silent: false });
+        }
+      });
+    }
 
     els.btnPrint.addEventListener('click', () => {
       document.body.classList.remove('print-qr-only');

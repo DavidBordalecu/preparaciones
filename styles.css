@@ -66,9 +66,13 @@
   --transition-smooth: 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Modo texto grande para usuarios con baja visión */
+/* Modos ascendentes de tamaño de texto para usuarios con baja visión */
 html.font-large {
   font-size: 118.75%; /* ~19px base */
+}
+
+html.font-xlarge {
+  font-size: 137.5%; /* 22px base — tamaño máximo */
 }
 
 /* Reset accesible */
@@ -225,21 +229,61 @@ input {
   color: var(--color-white);
 }
 
-/* Controles de tamaño de fuente (>= 48x48px táctiles) */
+/* Contenedor de acciones del encabezado: botón médico QR + 3 tamaños de texto */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.header-qr-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 48px;
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid #7DD3FC;
+  background-color: rgba(0, 168, 232, 0.22);
+  color: var(--color-white);
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.header-qr-btn:hover {
+  background-color: rgba(0, 168, 232, 0.36);
+  border-color: #E0F2FE;
+}
+
+.header-qr-btn[aria-current="page"] {
+  background-color: var(--color-white);
+  color: var(--color-navy-900);
+  border-color: var(--color-white);
+}
+
+.header-qr-btn:focus-visible {
+  outline-color: var(--focus-ring-dark);
+}
+
+/* Controles de tamaño de fuente (>= 48x48px táctiles, escala ascendente A / A+ / A++) */
 .a11y-toolbar {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.35rem;
 }
 
 .a11y-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.35rem;
+  gap: 0.3rem;
   min-width: 48px;
   min-height: 48px;
-  padding: 0.4rem 0.75rem;
+  padding: 0.4rem 0.65rem;
   border-radius: var(--radius-sm);
   border: 1.5px solid rgba(186, 230, 253, 0.45);
   background-color: rgba(255, 255, 255, 0.08);
@@ -248,6 +292,10 @@ input {
   cursor: pointer;
   transition: background-color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
 }
+
+.a11y-btn-sm > span:first-child { font-size: 0.9rem; }
+.a11y-btn-md > span:first-child { font-size: 1.02rem; }
+.a11y-btn-lg > span:first-child { font-size: 1.14rem; }
 
 .a11y-btn:hover {
   background-color: rgba(255, 255, 255, 0.18);
@@ -266,10 +314,10 @@ input {
 
 .a11y-btn-label {
   display: none;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
 }
 
-@media (min-width: 480px) {
+@media (min-width: 900px) {
   .a11y-btn-label {
     display: inline;
   }
@@ -1484,15 +1532,12 @@ input {
   /* Modo impresión dedicada de lámina QR A4 para consultorio */
   body.print-qr-only .site-header,
   body.print-qr-only .site-footer,
-  body.print-qr-only .hero-block,
-  body.print-qr-only .quick-steps,
-  body.print-qr-only .med-grid,
-  body.print-qr-only .info-callout,
+  body.print-qr-only .detail-topbar,
   body.print-qr-only .no-print-in-qr {
     display: none !important;
   }
 
-  body.print-qr-only .view-selector {
+  body.print-qr-only .qr-container {
     padding: 0 !important;
   }
 
@@ -1549,15 +1594,22 @@ input {
 }
 
 /* ==========================================================================
-   Sección Generador de Código QR para Consultorio
+   Vista 3: Generador de Código QR para Consultorio
    ========================================================================== */
+.qr-container {
+  padding-block: 1.75rem 3.5rem;
+}
+
 .qr-section {
-  margin-top: 2.5rem;
   padding: 1.5rem 1.25rem;
   background-color: var(--color-surface);
   border: 1.5px solid var(--color-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
+}
+
+.qr-page-title {
+  font-size: clamp(1.45rem, 3.5vw, 2rem);
 }
 
 @media (min-width: 640px) {
