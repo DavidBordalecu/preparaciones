@@ -720,17 +720,225 @@
   }
 
   /* ========================================================================
+     Generador de código QR para consultorio (sin dependencias externas)
+     ======================================================================== */
+  function initQrGenerator() {
+    if (!window.ColonPrepQR) return;
+
+    const selectTarget = document.getElementById('qr-destino');
+    const urlInput = document.getElementById('qr-url-input');
+    const errorEl = document.getElementById('qr-error');
+    const previewEl = document.getElementById('qr-preview');
+    const subtitleEl = document.getElementById('qr-poster-subtitle');
+    const posterUrlEl = document.getElementById('qr-poster-url');
+    const btnPrintQr = document.getElementById('btn-qr-print');
+    const btnPng = document.getElementById('btn-qr-png');
+    const btnSvg = document.getElementById('btn-qr-svg');
+    const btnCopy = document.getElementById('btn-qr-copy');
+
+    if (!selectTarget || !urlInput || !previewEl) return;
+
+    // Poblar selector con el orden actualizado de los medicamentos
+    medications.forEach((med) => {
+      const opt = document.createElement('option');
+      opt.value = med.id;
+      opt.textContent = `Directo a ${med.name} (${med.presentation.split('·')[0].trim()})`;
+      selectTarget.appendChild(opt);
+    });
+
+    // Detectar URL base automáticamente cuando corre en http/https
+    const isWebProtocol = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+    const defaultBaseUrl = isWebProtocol
+      ? `${window.location.origin}${window.location.pathname}`
+      : 'https://preparacion.tudominio.com.ar/';
+
+    urlInput.value = defaultBaseUrl;
+
+    let currentFullUrl = defaultBaseUrl;
+    let currentSvgMarkup = '';
+
+    function getNormalizedBaseUrl() {
+      const raw = urlInput.value.trim();
+      if (!raw) return '';
+      // Quitar hash previo si el usuario pegó una URL con #medicamento/...
+      const withoutHash = raw.split('#')[0];
+      if (!/^https?:\/\//i.test(withoutHash)) {
+        return `https://${withoutHash}`;
+      }
+      return withoutHash;
+    }
+
+    function updateQr(shouldAnnounce = false) {
+      const base = getNormalizedBaseUrl();
+      const selectedMedId = selectTarget.value;
+      const selectedMed = medications.find((m) => m.id === selectedMedId);
+
+      if (!base) {
+        errorEl.textContent = 'Ingresá una dirección web válida (por ejemplo: https://preparacion.tudominio.com.ar/).';
+        errorEl.hidden = false;
+        return;
+      }
+
+      const fullUrl = selectedMed ? `${base}#medicamento/${selectedMed.id}` : base;
+
+      try {
+        const labelDestino = selectedMed
+          ? `Acceso directo a ${selectedMed.name}`
+          : 'Listado completo de medicamentos';
+
+        const svg = window.ColonPrepQR.generateSvg(fullUrl, {
+          quietZone: 4,
+          darkColor: '#0A2540',
+          lightColor: '#FFFFFF',
+          title: `Código QR — Preparación para Colonoscopía (${labelDestino})`,
+          ariaLabel: `Código QR escaneable para abrir ${labelDestino} en ${fullUrl}`
+        });
+
+        currentFullUrl = fullUrl;
+        currentSvgMarkup = svg;
+        errorEl.hidden = true;
+        previewEl.innerHTML = svg;
+        subtitleEl.textContent = labelDestino;
+        posterUrlEl.textContent = fullUrl;
+
+        if (shouldAnnounce) {
+          announce(`Código QR actualizado para ${labelDestino}.`);
+        }
+      } catch (err) {
+        errorEl.textContent = err.message || 'No se pudo generar el código QR con esa dirección.';
+        errorEl.hidden = false;
+      }
+    }
+
+    function getDownloadSlug() {
+      return selectTarget.value
+        ? `qr-colonoscopia-${selectTarget.value}`
+        : 'qr-preparacion-colonoscopia';
+    }
+
+    function downloadSvg() {
+      if (!currentSvgMarkup) return;
+      const blob = new Blob([currentSvgMarkup], { type: 'image/svg+xml;charset=utf-8' });
+      const blobUrl = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = blobUrl;
+      link.download = `${getDownloadSlug()}.svg`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+      announce('Archivo SVG del código QR descargado.');
+    }
+
+    function downloadPng() {
+      if (!currentSvgMarkup) return;
+      const qr = window.ColonPrepQR.generateMatrix(currentFullUrl);
+      const quietZone = 4;
+      const totalModules = qr.size + quietZone * 2;
+      const canvasSize = 1024;
+      const scale = Math.floor(canvasSize / totalModules);
+      const actualSize = scale * totalModules;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = actualSize;
+      canvas.height = actualSize;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, actualSize, actualSize);
+      ctx.fillStyle = '#0A2540';
+
+      for (let r = 0; r < qr.size; r++) {
+        for (let c = 0; c < qr.size; c++) {
+          if (qr.modules[r][c]) {
+            ctx.fillRect((c + quietZone) * scale, (r + quietZone) * scale, scale, scale);
+          }
+        }
+      }
+
+      const link = document.createElement('a');
+      link.href = canvas.toDataURL('image/png');
+      link.download = `${getDownloadSlug()}.png`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      announce('Imagen PNG en alta resolución del código QR descargada.');
+    }
+
+    async function copyUrl() {
+      if (!currentFullUrl) return;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(currentFullUrl);
+        } else {
+          const temp = document.createElement('textarea');
+          temp.value = currentFullUrl;
+          temp.setAttribute('readonly', '');
+          temp.style.position = 'absolute';
+          temp.style.left = '-9999px';
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand('copy');
+          temp.remove();
+        }
+        const labelSpan = btnCopy.querySelector('span');
+        if (labelSpan) {
+          const original = labelSpan.textContent;
+          labelSpan.textContent = '¡Enlace copiado!';
+          window.setTimeout(() => {
+            labelSpan.textContent = original;
+          }, 2200);
+        }
+        announce(`Enlace copiado al portapapeles: ${currentFullUrl}`);
+      } catch {
+        announce('No se pudo copiar automáticamente; podés copiar la dirección desde el campo de texto.');
+      }
+    }
+
+    function printQrPoster() {
+      const cleanup = () => {
+        document.body.classList.remove('print-qr-only');
+        window.removeEventListener('afterprint', cleanup);
+      };
+      document.body.classList.add('print-qr-only');
+      window.addEventListener('afterprint', cleanup);
+      window.print();
+      window.setTimeout(cleanup, 1500);
+    }
+
+    selectTarget.addEventListener('change', () => updateQr(true));
+    urlInput.addEventListener('input', () => updateQr(false));
+    btnSvg.addEventListener('click', downloadSvg);
+    btnPng.addEventListener('click', downloadPng);
+    btnCopy.addEventListener('click', copyUrl);
+    btnPrintQr.addEventListener('click', printQrPoster);
+
+    updateQr(false);
+  }
+
+  /* ========================================================================
      Inicialización
      ======================================================================== */
   function init() {
+    // Garantizar orden clínico: BAREX y FOSFO-DOM siempre al final del listado
+    const DISPLAY_ORDER = ['barex-kit', 'barex-plus', 'novoprep', 'sulfodom', 'barex', 'fosfo-dom'];
+    medications.sort((a, b) => {
+      const ia = DISPLAY_ORDER.indexOf(a.id);
+      const ib = DISPLAY_ORDER.indexOf(b.id);
+      return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+    });
+
     initFontControls();
     renderMedicationCards();
+    initQrGenerator();
 
     els.btnBack.addEventListener('click', () => {
       showSelector({ pushHistory: true, silent: false, restoreFocus: true });
     });
 
     els.btnPrint.addEventListener('click', () => {
+      document.body.classList.remove('print-qr-only');
       window.print();
     });
 

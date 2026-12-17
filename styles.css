@@ -1480,8 +1480,284 @@ input {
   .credit-sub {
     color: #000000 !important;
   }
+
+  /* Modo impresión dedicada de lámina QR A4 para consultorio */
+  body.print-qr-only .site-header,
+  body.print-qr-only .site-footer,
+  body.print-qr-only .hero-block,
+  body.print-qr-only .quick-steps,
+  body.print-qr-only .med-grid,
+  body.print-qr-only .info-callout,
+  body.print-qr-only .no-print-in-qr {
+    display: none !important;
+  }
+
+  body.print-qr-only .view-selector {
+    padding: 0 !important;
+  }
+
+  body.print-qr-only .qr-section {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: #FFFFFF !important;
+    box-shadow: none !important;
+  }
+
+  body.print-qr-only .qr-layout {
+    display: block !important;
+  }
+
+  body.print-qr-only .qr-poster-card {
+    max-width: 15.5cm;
+    margin: 1cm auto 0 !important;
+    padding: 1.4cm 1.2cm !important;
+    border: 2px solid #003366 !important;
+    box-shadow: none !important;
+    text-align: center;
+  }
+
+  body.print-qr-only .qr-poster-title {
+    font-size: 22pt !important;
+    color: #003366 !important;
+  }
+
+  body.print-qr-only .qr-poster-subtitle {
+    font-size: 14pt !important;
+    color: #005A9C !important;
+  }
+
+  body.print-qr-only .qr-svg-frame {
+    max-width: 9.5cm !important;
+    margin: 0.9cm auto !important;
+    border: 1.5px solid #CBD5E1 !important;
+  }
+
+  body.print-qr-only .qr-poster-instruction {
+    font-size: 13pt !important;
+    color: #000000 !important;
+  }
+
+  body.print-qr-only .qr-poster-url {
+    font-size: 10.5pt !important;
+    color: #1E293B !important;
+  }
 }
 
 .print-shift-badge {
   display: none;
 }
+
+/* ==========================================================================
+   Sección Generador de Código QR para Consultorio
+   ========================================================================== */
+.qr-section {
+  margin-top: 2.5rem;
+  padding: 1.5rem 1.25rem;
+  background-color: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+@media (min-width: 640px) {
+  .qr-section {
+    padding: 2rem;
+  }
+}
+
+.qr-section-header {
+  max-width: 720px;
+  margin-bottom: 1.5rem;
+}
+
+.qr-kicker {
+  display: inline-block;
+  margin-bottom: 0.45rem;
+  padding: 0.22rem 0.7rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-cyan-100);
+  color: var(--color-navy-800);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.qr-section-title {
+  margin: 0 0 0.45rem;
+  font-size: clamp(1.35rem, 3vw, 1.7rem);
+  line-height: 1.25;
+  color: var(--color-navy-900);
+}
+
+.qr-section-lead {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.qr-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+@media (min-width: 860px) {
+  .qr-layout {
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 2rem;
+  }
+}
+
+.qr-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.form-label {
+  font-weight: 700;
+  color: var(--color-navy-900);
+  font-size: 0.96rem;
+}
+
+.form-control {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.7rem 0.95rem;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--color-border-strong);
+  background-color: var(--color-white);
+  color: var(--color-navy-900);
+  font: inherit;
+  font-size: 1rem;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.form-control:hover {
+  border-color: var(--color-blue-700);
+}
+
+.form-control:focus-visible {
+  border-color: var(--color-blue-700);
+  outline: 3px solid var(--focus-ring-color);
+  outline-offset: 2px;
+}
+
+.form-helper {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--color-text-muted);
+}
+
+.form-error {
+  margin: 0.25rem 0 0;
+  padding: 0.55rem 0.8rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-danger-bg);
+  border: 1px solid var(--color-danger-border);
+  color: var(--color-danger-text);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.qr-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+  margin-top: 0.25rem;
+}
+
+@media (min-width: 480px) {
+  .qr-actions {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.qr-actions .btn {
+  width: 100%;
+}
+
+/* Tarjeta imprimible / vista previa del QR */
+.qr-poster-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 1.5rem 1.35rem;
+  background-color: var(--color-white);
+  border: 1.5px solid var(--color-border);
+  border-top: 4px solid var(--color-blue-700);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.qr-poster-eyebrow {
+  margin: 0 0 0.2rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-blue-700);
+}
+
+.qr-poster-title {
+  margin: 0 0 0.2rem;
+  font-size: 1.25rem;
+  line-height: 1.25;
+  color: var(--color-navy-900);
+}
+
+.qr-poster-subtitle {
+  margin: 0 0 1rem;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--color-text-secondary);
+}
+
+.qr-svg-frame {
+  width: 100%;
+  max-width: 240px;
+  aspect-ratio: 1 / 1;
+  padding: 0.5rem;
+  background-color: var(--color-white);
+  border: 1.5px solid #DCE6F1;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1rem;
+}
+
+.qr-svg-frame svg {
+  width: 100%;
+  height: 100%;
+}
+
+.qr-poster-instruction {
+  margin: 0 0 0.6rem;
+  font-size: 0.92rem;
+  color: var(--color-text-primary);
+  max-width: 34ch;
+}
+
+.qr-poster-url {
+  margin: 0;
+  padding: 0.35rem 0.65rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface);
+  border: 1px solid #DCE6F1;
+  color: var(--color-navy-800);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.78rem;
+  word-break: break-all;
+  max-width: 100%;
+}
+

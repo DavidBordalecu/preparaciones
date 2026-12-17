@@ -118,6 +118,92 @@
             </p>
           </div>
         </aside>
+
+        <!-- ==================== GENERADOR DE QR PARA MÉDICOS ==================== -->
+        <section id="sec-qr-medico" class="qr-section" aria-labelledby="titulo-qr">
+          <div class="qr-section-header no-print-in-qr">
+            <span class="qr-kicker">Herramienta para consultorio</span>
+            <h2 id="titulo-qr" class="qr-section-title">Generador de código QR para pacientes</h2>
+            <p class="qr-section-lead">
+              Facilitá el acceso directo a esta guía desde el celular del paciente. Elegí si querés que el código abra el listado completo o un medicamento específico, y descargalo o imprimilo para tu consultorio.
+            </p>
+          </div>
+
+          <div class="qr-layout">
+            <!-- Controles de configuración (ocultos al imprimir lámina QR) -->
+            <div class="qr-controls no-print">
+              <div class="form-field">
+                <label for="qr-destino" class="form-label">Destino del código QR</label>
+                <select id="qr-destino" class="form-control">
+                  <option value="">Listado completo de medicamentos (Inicio)</option>
+                </select>
+              </div>
+
+              <div class="form-field">
+                <label for="qr-url-input" class="form-label">Dirección web (URL) donde está publicada</label>
+                <input
+                  type="url"
+                  id="qr-url-input"
+                  class="form-control"
+                  inputmode="url"
+                  autocomplete="url"
+                  placeholder="https://preparacion.tudominio.com.ar/"
+                  aria-describedby="qr-url-ayuda"
+                >
+                <p id="qr-url-ayuda" class="form-helper">
+                  Se completa automáticamente con la dirección actual. Podés escribir tu dominio final para generar o imprimir el QR con anticipación.
+                </p>
+                <p id="qr-error" class="form-error" role="alert" hidden></p>
+              </div>
+
+              <div class="qr-actions" role="group" aria-label="Acciones para compartir o imprimir el código QR">
+                <button type="button" id="btn-qr-print" class="btn btn-primary">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                    <path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <rect x="6" y="14" width="12" height="7" rx="1" stroke="currentColor" stroke-width="2"/>
+                  </svg>
+                  <span>Imprimir lámina QR</span>
+                </button>
+
+                <button type="button" id="btn-qr-png" class="btn btn-outline">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  <span>Descargar PNG</span>
+                </button>
+
+                <button type="button" id="btn-qr-svg" class="btn btn-outline">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  <span>Descargar SVG</span>
+                </button>
+
+                <button type="button" id="btn-qr-copy" class="btn btn-secondary">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                    <rect x="9" y="9" width="13" height="13" rx="2" stroke="currentColor" stroke-width="2"/>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" stroke="currentColor" stroke-width="2"/>
+                  </svg>
+                  <span>Copiar enlace</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Tarjeta imprimible / vista previa del código QR -->
+            <div id="qr-poster-card" class="qr-poster-card">
+              <p class="qr-poster-eyebrow">Guía para pacientes</p>
+              <h3 class="qr-poster-title">Preparación para Colonoscopía</h3>
+              <p id="qr-poster-subtitle" class="qr-poster-subtitle">Listado completo de medicamentos</p>
+
+              <div id="qr-preview" class="qr-svg-frame" aria-live="polite"></div>
+
+              <p class="qr-poster-instruction">
+                Escaneá este código con la cámara de tu celular para ver el paso a paso de tu preparación.
+              </p>
+              <p id="qr-poster-url" class="qr-poster-url"></p>
+            </div>
+          </div>
+        </section>
       </div>
     </section>
 
@@ -166,6 +252,7 @@
   </footer>
 
   <script src="data.js" defer></script>
+  <script src="qr.js" defer></script>
   <script src="app.js" defer></script>
 </body>
 </html>

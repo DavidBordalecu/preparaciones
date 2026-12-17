@@ -465,132 +465,6 @@
    */
   const MEDICATIONS = [
     {
-      id: 'barex',
-      name: 'BAREX',
-      presentation: 'Polvo para solución oral · Bidón 4 L (y Barex 70)',
-      activeIngredient: 'Polietilenglicol (PEG) 3350 + Electrolitos',
-      boxCaption: 'Bidón blanco de 4 litros (280 g) o 4 potes de Barex 70',
-      shortMeta: 'Solución isoosmótica de alto volumen (4 litros)',
-      summary: 'Evacuante intestinal clásico de alto perfil de seguridad hidroelectrolítica. Se prepara con agua potable hasta completar 4 litros de solución saborizada (1 bidón de 280 g, o bien 4 envases de Barex 70 reconstituidos a 1 litro cada uno).',
-      facts: [
-        { label: 'Volumen a beber', value: '4 litros de solución' },
-        { label: 'Presentaciones', value: 'Bidón 280 g / Barex 70 / Barex-S' },
-        { label: 'Ayuno total previo', value: '3 a 4 horas antes' }
-      ],
-      prepTip: {
-        title: 'Cómo preparar BAREX antes de comenzar',
-        text: 'Agregá agua potable fría al bidón de BAREX (280 g) hasta la línea marcada de 4 litros y agitá enérgicamente hasta disolver por completo el polvo (si tenés BAREX 70, prepará cada pote de 70 g en 1 litro de agua hasta obtener 4 litros en total). Guardalo en la heladera: bien frío se tolera mucho mejor. No agregues jugos, azúcar ni otros ingredientes. Consumir dentro de las 48 horas.'
-      },
-      diet: {
-        note: 'Desde 48 a 72 horas antes del estudio, evitá frutas, verduras, semillas y cereales integrales. A partir de la última comida liviana del día previo, solo líquidos claros sin gas.',
-        allowed: BASE_DIET.allowed,
-        forbidden: BASE_DIET.forbidden
-      },
-      shifts: {
-        manana: {
-          label: 'Turno Mañana',
-          description: 'Estudios realizados entre las 08:00 y las 13:00 hs',
-          days: [
-            {
-              dayTitle: 'Día previo al estudio',
-              steps: [
-                {
-                  id: 'b-m-1',
-                  time: 'Por la mañana',
-                  title: 'Preparar el bidón y enfriar en la heladera',
-                  desc: 'Reconstituí el polvo de BAREX con agua potable hasta la marca de 4 litros, agitá bien hasta disolución total y llevá a la heladera. Desayuno liviano sin lácteos ni fibras (té o café sin leche y galletitas de agua).'
-                },
-                {
-                  id: 'b-m-2',
-                  time: '12:00 hs',
-                  title: 'Última comida sólida liviana',
-                  desc: 'Pollo sin piel, pescado o carne magra sola, con arroz blanco o fideos blancos sin salsa. Postre: gelatina clara (no roja ni violeta). A partir de este momento no comas más alimentos sólidos.'
-                },
-                {
-                  id: 'b-m-3',
-                  time: '17:00 a 21:00 hs',
-                  title: 'Toma completa de BAREX (4 litros)',
-                  desc: 'Comenzá a beber 1 vaso grande (250 ml) bien frío cada 15 minutos hasta completar los 4 litros del bidón (aproximadamente 16 vasos en 4 horas). Es preferible tomar cada vaso completo de una vez en lugar de sorbos continuos.',
-                  hydration: 'Hidratación: Luego de finalizar los 4 litros, podés continuar tomando líquidos claros sin gas a voluntad.',
-                  critical: true
-                }
-              ]
-            },
-            {
-              dayTitle: 'Día del estudio',
-              steps: [
-                {
-                  id: 'b-m-4',
-                  time: 'Hasta 3–4 hs antes',
-                  title: 'Ayuno absoluto (nada por boca)',
-                  desc: 'Durante las 3 a 4 horas previas al horario de tu colonoscopía no debés ingerir agua, mate, caramelos ni chicles. Concurrí acompañado.',
-                  fasting: true
-                }
-              ]
-            }
-          ]
-        },
-        tarde: {
-          label: 'Turno Tarde',
-          description: 'Estudios realizados a partir de las 14:00 hs (dosis dividida)',
-          days: [
-            {
-              dayTitle: 'Día previo al estudio',
-              steps: [
-                {
-                  id: 'b-t-1',
-                  time: 'Por la mañana',
-                  title: 'Preparar el bidón de 4 litros y refrigerar',
-                  desc: 'Disolvé BAREX con agua potable hasta la marca de 4 litros y guardalo en la heladera para que esté bien frío.'
-                },
-                {
-                  id: 'b-t-2',
-                  time: '12:00 hs',
-                  title: 'Almuerzo liviano sin fibras',
-                  desc: 'Pollo, pescado o carne magra con arroz blanco o fideos blancos sin salsa, más gelatina clara. Desde las 16:00 hs, solo líquidos claros sin gas (caldo colado, té, agua, gelatina clara).'
-                },
-                {
-                  id: 'b-t-3',
-                  time: '19:00 a 21:00 hs',
-                  title: 'Primera mitad de BAREX (2 litros)',
-                  desc: 'Tomá 1 vaso grande (250 ml) cada 15 minutos hasta completar los primeros 2 litros (8 vasos). Guardá los 2 litros restantes en la heladera.',
-                  hydration: 'Hidratación: Mantené una buena ingesta de líquidos claros sin gas durante la noche.',
-                  critical: true
-                }
-              ]
-            },
-            {
-              dayTitle: 'Día del estudio',
-              steps: [
-                {
-                  id: 'b-t-4',
-                  time: '07:00 a 09:00 hs',
-                  title: 'Segunda mitad de BAREX (2 litros restantes)',
-                  desc: 'Bebé 1 vaso grande (250 ml) bien frío cada 15 minutos hasta completar los últimos 2 litros del envase (8 vasos). Finalizá la toma al menos 4 horas antes del turno.',
-                  hydration: 'Hidratación: Podés beber líquidos claros adicionales hasta el inicio del ayuno.',
-                  critical: true
-                },
-                {
-                  id: 'b-t-5',
-                  time: '3 a 4 hs antes del turno',
-                  title: 'Ayuno absoluto (nada por boca)',
-                  desc: 'No ingieras ningún líquido ni sólido durante las 3 a 4 horas previas al procedimiento (ni agua, ni chicles, ni cigarrillos).',
-                  fasting: true
-                }
-              ]
-            }
-          ]
-        }
-      },
-      warnings: [
-        'Contraindicado en sospecha o diagnóstico de obstrucción intestinal, perforación gastrointestinal, íleo, retención gástrica, colitis tóxica o megacolon tóxico.',
-        'Las evacuaciones acuosas suelen comenzar aproximadamente 1 hora después de iniciar la toma: permanecé cerca de un baño.',
-        'No tomes medicación oral dentro de la hora previa al inicio de BAREX, ya que podría eliminarse sin absorberse.',
-        'Si padecés diabetes, insuficiencia renal, insuficiencia cardíaca, estás embarazada o tomás anticoagulantes, consultá previamente a tu médico.'
-      ]
-    },
-
-    {
       id: 'barex-kit',
       name: 'BAREX KIT',
       presentation: 'Kit · 2 frascos de polvo (2 L) + 4 comprimidos',
@@ -859,127 +733,6 @@
     },
 
     {
-      id: 'fosfo-dom',
-      name: 'FOSFO-DOM',
-      presentation: 'Solución oral · Frasco de 45 ml (habitualmente 2 frascos)',
-      activeIngredient: 'Fosfato Monosódico + Fosfato Disódico',
-      boxCaption: 'Caja vertical angosta blanca con banda horizontal azul superior (45 ml)',
-      shortMeta: 'Solución salina concentrada en bajo volumen (diluir siempre)',
-      summary: 'Purgante osmótico salino en frascos pequeños de 45 ml. Para una colonoscopía completa el médico suele indicar 2 frascos de 45 ml separados por 10 a 12 horas, siempre diluidos en agua o jugo claro y acompañados de abundante hidratación.',
-      facts: [
-        { label: 'Dosis habitual', value: '2 frascos de 45 ml' },
-        { label: 'Forma de toma', value: 'Diluido en 1 vaso (250 ml)' },
-        { label: 'Hidratación clave', value: 'Min. 1,5 L tras cada toma' }
-      ],
-      prepTip: {
-        title: 'Siempre diluir antes de ingerir y beber abundante líquido',
-        text: 'Nunca bebas el contenido del frasco puro. Diluí cada frasco de 45 ml en un vaso grande (250 ml) de agua fría o jugo de manzana/pomelo colado sin pulpa. Inmediatamente después, bebé al menos 1 a 1,5 litros adicionales de líquidos claros sin gas para proteger tus riñones y evitar la deshidratación.'
-      },
-      diet: {
-        note: 'Durante toda la preparación con fosfatos es fundamental mantener una hidratación abundante con agua y líquidos claros sin gas, evitando lácteos, fibras y bebidas rojas o violetas.',
-        allowed: BASE_DIET.allowed,
-        forbidden: BASE_DIET.forbidden
-      },
-      shifts: {
-        manana: {
-          label: 'Turno Mañana',
-          description: 'Estudios realizados por la mañana (2 frascos de 45 ml)',
-          days: [
-            {
-              dayTitle: 'Día previo al estudio',
-              steps: [
-                {
-                  id: 'fd-m-1',
-                  time: '12:00 hs',
-                  title: 'Almuerzo liviano o dieta líquida clara',
-                  desc: 'Caldo colado, pollo o pescado sin piel con arroz blanco y gelatina clara (o dieta líquida exclusiva si tu médico así lo indicó). A partir de las 13:00 hs, solo líquidos claros.'
-                },
-                {
-                  id: 'fd-m-2',
-                  time: '19:00 hs',
-                  title: 'Primer frasco de FOSFO-DOM (45 ml)',
-                  desc: 'Diluí el contenido de 1 frasco (45 ml) en un vaso grande (250 ml) de agua fresca o jugo claro sin pulpa y bebelo completo.',
-                  hydration: 'Hidratación obligatoria: Bebé al menos 1 a 1,5 litros (4 a 6 vasos grandes) de agua o líquidos claros durante las siguientes 2 horas.',
-                  critical: true
-                }
-              ]
-            },
-            {
-              dayTitle: 'Día del estudio',
-              steps: [
-                {
-                  id: 'fd-m-3',
-                  time: '05:00 a 06:00 hs',
-                  title: 'Segundo frasco de FOSFO-DOM (45 ml)',
-                  desc: 'Entre 10 y 12 horas después del primero (y al menos 4 horas antes del estudio), diluí el segundo frasco (45 ml) en 1 vaso de 250 ml de agua fresca y bebelo completo.',
-                  hydration: 'Hidratación obligatoria: Bebé al menos 1 litro adicional de agua o líquidos claros en la hora siguiente.',
-                  critical: true
-                },
-                {
-                  id: 'fd-m-4',
-                  time: '3 horas antes',
-                  title: 'Ayuno absoluto (nada por boca)',
-                  desc: 'Suspendé todo tipo de líquidos y sólidos al menos 3 horas antes de tu turno.',
-                  fasting: true
-                }
-              ]
-            }
-          ]
-        },
-        tarde: {
-          label: 'Turno Tarde',
-          description: 'Estudios realizados por la tarde (2 frascos de 45 ml)',
-          days: [
-            {
-              dayTitle: 'Día previo al estudio',
-              steps: [
-                {
-                  id: 'fd-t-1',
-                  time: '12:00 hs',
-                  title: 'Almuerzo liviano sin fibras',
-                  desc: 'Carne magra, pollo o pescado sin piel con arroz blanco o fideos blancos y gelatina clara. A partir de la tarde, únicamente líquidos claros sin gas.'
-                },
-                {
-                  id: 'fd-t-2',
-                  time: '20:00 hs',
-                  title: 'Primer frasco de FOSFO-DOM (45 ml)',
-                  desc: 'Diluí 1 frasco de 45 ml en un vaso de 250 ml de agua fresca o jugo colado claro e ingerilo completo.',
-                  hydration: 'Hidratación obligatoria: Bebé al menos 1 a 1,5 litros de agua o líquidos claros en las horas siguientes.',
-                  critical: true
-                }
-              ]
-            },
-            {
-              dayTitle: 'Día del estudio',
-              steps: [
-                {
-                  id: 'fd-t-3',
-                  time: '08:00 hs',
-                  title: 'Segundo frasco de FOSFO-DOM (45 ml)',
-                  desc: 'Diluí el segundo frasco de 45 ml en un vaso de 250 ml de agua fresca e ingerilo completo.',
-                  hydration: 'Hidratación obligatoria: Bebé al menos 1 a 1,5 litros de agua o líquidos claros hasta el inicio del ayuno.',
-                  critical: true
-                },
-                {
-                  id: 'fd-t-4',
-                  time: '3 horas antes',
-                  title: 'Ayuno absoluto (nada por boca)',
-                  desc: 'No ingieras líquidos ni sólidos durante las 3 horas previas al examen.',
-                  fasting: true
-                }
-              ]
-            }
-          ]
-        }
-      },
-      warnings: [
-        'PRECAUCIÓN RENAL Y CARDÍACA MUY IMPORTANTE: No debe utilizarse en pacientes con insuficiencia renal, insuficiencia cardíaca congestiva, hipertensión no controlada, ascitis, deshidratación o desequilibrios electrolíticos. Consultá siempre a tu médico si tenés más de 65 años o tomás diuréticos, IECA, ARA-II o antiinflamatorios (AINEs).',
-        'No excedas nunca la dosis de 2 frascos de 45 ml en un período de 24 horas ni omitas la hidratación abundante posterior a cada toma.',
-        'Contraindicado en obstrucción intestinal, megacolon, enfermedad inflamatoria intestinal activa o embarazo sin indicación médica expresa.'
-      ]
-    },
-
-    {
       id: 'novoprep',
       name: 'NOVOPREP',
       presentation: 'Polvo para reconstituir · Caja con 2 sobres',
@@ -1220,6 +973,253 @@
         'Completar el litro adicional de agua después de cada frasco es fundamental para evitar deshidratación y lograr una limpieza adecuada del colon.',
         'Consultá previamente a tu médico si tenés insuficiencia renal, antecedentes de arritmias, insuficiencia cardíaca, gota, diabetes, embarazo o si tomás medicamentos que alteren los electrolitos.',
         'Contraindicado en obstrucción o perforación gastrointestinal, retención gástrica, íleo, colitis tóxica o megacolon tóxico.'
+      ]
+    },
+
+    {
+      id: 'barex',
+      name: 'BAREX',
+      presentation: 'Polvo para solución oral · Bidón 4 L (y Barex 70)',
+      activeIngredient: 'Polietilenglicol (PEG) 3350 + Electrolitos',
+      boxCaption: 'Bidón blanco de 4 litros (280 g) o 4 potes de Barex 70',
+      shortMeta: 'Solución isoosmótica de alto volumen (4 litros)',
+      summary: 'Evacuante intestinal clásico de alto perfil de seguridad hidroelectrolítica. Se prepara con agua potable hasta completar 4 litros de solución saborizada (1 bidón de 280 g, o bien 4 envases de Barex 70 reconstituidos a 1 litro cada uno).',
+      facts: [
+        { label: 'Volumen a beber', value: '4 litros de solución' },
+        { label: 'Presentaciones', value: 'Bidón 280 g / Barex 70 / Barex-S' },
+        { label: 'Ayuno total previo', value: '3 a 4 horas antes' }
+      ],
+      prepTip: {
+        title: 'Cómo preparar BAREX antes de comenzar',
+        text: 'Agregá agua potable fría al bidón de BAREX (280 g) hasta la línea marcada de 4 litros y agitá enérgicamente hasta disolver por completo el polvo (si tenés BAREX 70, prepará cada pote de 70 g en 1 litro de agua hasta obtener 4 litros en total). Guardalo en la heladera: bien frío se tolera mucho mejor. No agregues jugos, azúcar ni otros ingredientes. Consumir dentro de las 48 horas.'
+      },
+      diet: {
+        note: 'Desde 48 a 72 horas antes del estudio, evitá frutas, verduras, semillas y cereales integrales. A partir de la última comida liviana del día previo, solo líquidos claros sin gas.',
+        allowed: BASE_DIET.allowed,
+        forbidden: BASE_DIET.forbidden
+      },
+      shifts: {
+        manana: {
+          label: 'Turno Mañana',
+          description: 'Estudios realizados entre las 08:00 y las 13:00 hs',
+          days: [
+            {
+              dayTitle: 'Día previo al estudio',
+              steps: [
+                {
+                  id: 'b-m-1',
+                  time: 'Por la mañana',
+                  title: 'Preparar el bidón y enfriar en la heladera',
+                  desc: 'Reconstituí el polvo de BAREX con agua potable hasta la marca de 4 litros, agitá bien hasta disolución total y llevá a la heladera. Desayuno liviano sin lácteos ni fibras (té o café sin leche y galletitas de agua).'
+                },
+                {
+                  id: 'b-m-2',
+                  time: '12:00 hs',
+                  title: 'Última comida sólida liviana',
+                  desc: 'Pollo sin piel, pescado o carne magra sola, con arroz blanco o fideos blancos sin salsa. Postre: gelatina clara (no roja ni violeta). A partir de este momento no comas más alimentos sólidos.'
+                },
+                {
+                  id: 'b-m-3',
+                  time: '17:00 a 21:00 hs',
+                  title: 'Toma completa de BAREX (4 litros)',
+                  desc: 'Comenzá a beber 1 vaso grande (250 ml) bien frío cada 15 minutos hasta completar los 4 litros del bidón (aproximadamente 16 vasos en 4 horas). Es preferible tomar cada vaso completo de una vez en lugar de sorbos continuos.',
+                  hydration: 'Hidratación: Luego de finalizar los 4 litros, podés continuar tomando líquidos claros sin gas a voluntad.',
+                  critical: true
+                }
+              ]
+            },
+            {
+              dayTitle: 'Día del estudio',
+              steps: [
+                {
+                  id: 'b-m-4',
+                  time: 'Hasta 3–4 hs antes',
+                  title: 'Ayuno absoluto (nada por boca)',
+                  desc: 'Durante las 3 a 4 horas previas al horario de tu colonoscopía no debés ingerir agua, mate, caramelos ni chicles. Concurrí acompañado.',
+                  fasting: true
+                }
+              ]
+            }
+          ]
+        },
+        tarde: {
+          label: 'Turno Tarde',
+          description: 'Estudios realizados a partir de las 14:00 hs (dosis dividida)',
+          days: [
+            {
+              dayTitle: 'Día previo al estudio',
+              steps: [
+                {
+                  id: 'b-t-1',
+                  time: 'Por la mañana',
+                  title: 'Preparar el bidón de 4 litros y refrigerar',
+                  desc: 'Disolvé BAREX con agua potable hasta la marca de 4 litros y guardalo en la heladera para que esté bien frío.'
+                },
+                {
+                  id: 'b-t-2',
+                  time: '12:00 hs',
+                  title: 'Almuerzo liviano sin fibras',
+                  desc: 'Pollo, pescado o carne magra con arroz blanco o fideos blancos sin salsa, más gelatina clara. Desde las 16:00 hs, solo líquidos claros sin gas (caldo colado, té, agua, gelatina clara).'
+                },
+                {
+                  id: 'b-t-3',
+                  time: '19:00 a 21:00 hs',
+                  title: 'Primera mitad de BAREX (2 litros)',
+                  desc: 'Tomá 1 vaso grande (250 ml) cada 15 minutos hasta completar los primeros 2 litros (8 vasos). Guardá los 2 litros restantes en la heladera.',
+                  hydration: 'Hidratación: Mantené una buena ingesta de líquidos claros sin gas durante la noche.',
+                  critical: true
+                }
+              ]
+            },
+            {
+              dayTitle: 'Día del estudio',
+              steps: [
+                {
+                  id: 'b-t-4',
+                  time: '07:00 a 09:00 hs',
+                  title: 'Segunda mitad de BAREX (2 litros restantes)',
+                  desc: 'Bebé 1 vaso grande (250 ml) bien frío cada 15 minutos hasta completar los últimos 2 litros del envase (8 vasos). Finalizá la toma al menos 4 horas antes del turno.',
+                  hydration: 'Hidratación: Podés beber líquidos claros adicionales hasta el inicio del ayuno.',
+                  critical: true
+                },
+                {
+                  id: 'b-t-5',
+                  time: '3 a 4 hs antes del turno',
+                  title: 'Ayuno absoluto (nada por boca)',
+                  desc: 'No ingieras ningún líquido ni sólido durante las 3 a 4 horas previas al procedimiento (ni agua, ni chicles, ni cigarrillos).',
+                  fasting: true
+                }
+              ]
+            }
+          ]
+        }
+      },
+      warnings: [
+        'Contraindicado en sospecha o diagnóstico de obstrucción intestinal, perforación gastrointestinal, íleo, retención gástrica, colitis tóxica o megacolon tóxico.',
+        'Las evacuaciones acuosas suelen comenzar aproximadamente 1 hora después de iniciar la toma: permanecé cerca de un baño.',
+        'No tomes medicación oral dentro de la hora previa al inicio de BAREX, ya que podría eliminarse sin absorberse.',
+        'Si padecés diabetes, insuficiencia renal, insuficiencia cardíaca, estás embarazada o tomás anticoagulantes, consultá previamente a tu médico.'
+      ]
+    },
+
+    {
+      id: 'fosfo-dom',
+      name: 'FOSFO-DOM',
+      presentation: 'Solución oral · Frasco de 45 ml (habitualmente 2 frascos)',
+      activeIngredient: 'Fosfato Monosódico + Fosfato Disódico',
+      boxCaption: 'Caja vertical angosta blanca con banda horizontal azul superior (45 ml)',
+      shortMeta: 'Solución salina concentrada en bajo volumen (diluir siempre)',
+      summary: 'Purgante osmótico salino en frascos pequeños de 45 ml. Para una colonoscopía completa el médico suele indicar 2 frascos de 45 ml separados por 10 a 12 horas, siempre diluidos en agua o jugo claro y acompañados de abundante hidratación.',
+      facts: [
+        { label: 'Dosis habitual', value: '2 frascos de 45 ml' },
+        { label: 'Forma de toma', value: 'Diluido en 1 vaso (250 ml)' },
+        { label: 'Hidratación clave', value: 'Min. 1,5 L tras cada toma' }
+      ],
+      prepTip: {
+        title: 'Siempre diluir antes de ingerir y beber abundante líquido',
+        text: 'Nunca bebas el contenido del frasco puro. Diluí cada frasco de 45 ml en un vaso grande (250 ml) de agua fría o jugo de manzana/pomelo colado sin pulpa. Inmediatamente después, bebé al menos 1 a 1,5 litros adicionales de líquidos claros sin gas para proteger tus riñones y evitar la deshidratación.'
+      },
+      diet: {
+        note: 'Durante toda la preparación con fosfatos es fundamental mantener una hidratación abundante con agua y líquidos claros sin gas, evitando lácteos, fibras y bebidas rojas o violetas.',
+        allowed: BASE_DIET.allowed,
+        forbidden: BASE_DIET.forbidden
+      },
+      shifts: {
+        manana: {
+          label: 'Turno Mañana',
+          description: 'Estudios realizados por la mañana (2 frascos de 45 ml)',
+          days: [
+            {
+              dayTitle: 'Día previo al estudio',
+              steps: [
+                {
+                  id: 'fd-m-1',
+                  time: '12:00 hs',
+                  title: 'Almuerzo liviano o dieta líquida clara',
+                  desc: 'Caldo colado, pollo o pescado sin piel con arroz blanco y gelatina clara (o dieta líquida exclusiva si tu médico así lo indicó). A partir de las 13:00 hs, solo líquidos claros.'
+                },
+                {
+                  id: 'fd-m-2',
+                  time: '19:00 hs',
+                  title: 'Primer frasco de FOSFO-DOM (45 ml)',
+                  desc: 'Diluí el contenido de 1 frasco (45 ml) en un vaso grande (250 ml) de agua fresca o jugo claro sin pulpa y bebelo completo.',
+                  hydration: 'Hidratación obligatoria: Bebé al menos 1 a 1,5 litros (4 a 6 vasos grandes) de agua o líquidos claros durante las siguientes 2 horas.',
+                  critical: true
+                }
+              ]
+            },
+            {
+              dayTitle: 'Día del estudio',
+              steps: [
+                {
+                  id: 'fd-m-3',
+                  time: '05:00 a 06:00 hs',
+                  title: 'Segundo frasco de FOSFO-DOM (45 ml)',
+                  desc: 'Entre 10 y 12 horas después del primero (y al menos 4 horas antes del estudio), diluí el segundo frasco (45 ml) en 1 vaso de 250 ml de agua fresca y bebelo completo.',
+                  hydration: 'Hidratación obligatoria: Bebé al menos 1 litro adicional de agua o líquidos claros en la hora siguiente.',
+                  critical: true
+                },
+                {
+                  id: 'fd-m-4',
+                  time: '3 horas antes',
+                  title: 'Ayuno absoluto (nada por boca)',
+                  desc: 'Suspendé todo tipo de líquidos y sólidos al menos 3 horas antes de tu turno.',
+                  fasting: true
+                }
+              ]
+            }
+          ]
+        },
+        tarde: {
+          label: 'Turno Tarde',
+          description: 'Estudios realizados por la tarde (2 frascos de 45 ml)',
+          days: [
+            {
+              dayTitle: 'Día previo al estudio',
+              steps: [
+                {
+                  id: 'fd-t-1',
+                  time: '12:00 hs',
+                  title: 'Almuerzo liviano sin fibras',
+                  desc: 'Carne magra, pollo o pescado sin piel con arroz blanco o fideos blancos y gelatina clara. A partir de la tarde, únicamente líquidos claros sin gas.'
+                },
+                {
+                  id: 'fd-t-2',
+                  time: '20:00 hs',
+                  title: 'Primer frasco de FOSFO-DOM (45 ml)',
+                  desc: 'Diluí 1 frasco de 45 ml en un vaso de 250 ml de agua fresca o jugo colado claro e ingerilo completo.',
+                  hydration: 'Hidratación obligatoria: Bebé al menos 1 a 1,5 litros de agua o líquidos claros en las horas siguientes.',
+                  critical: true
+                }
+              ]
+            },
+            {
+              dayTitle: 'Día del estudio',
+              steps: [
+                {
+                  id: 'fd-t-3',
+                  time: '08:00 hs',
+                  title: 'Segundo frasco de FOSFO-DOM (45 ml)',
+                  desc: 'Diluí el segundo frasco de 45 ml en un vaso de 250 ml de agua fresca e ingerilo completo.',
+                  hydration: 'Hidratación obligatoria: Bebé al menos 1 a 1,5 litros de agua o líquidos claros hasta el inicio del ayuno.',
+                  critical: true
+                },
+                {
+                  id: 'fd-t-4',
+                  time: '3 horas antes',
+                  title: 'Ayuno absoluto (nada por boca)',
+                  desc: 'No ingieras líquidos ni sólidos durante las 3 horas previas al examen.',
+                  fasting: true
+                }
+              ]
+            }
+          ]
+        }
+      },
+      warnings: [
+        'PRECAUCIÓN RENAL Y CARDÍACA MUY IMPORTANTE: No debe utilizarse en pacientes con insuficiencia renal, insuficiencia cardíaca congestiva, hipertensión no controlada, ascitis, deshidratación o desequilibrios electrolíticos. Consultá siempre a tu médico si tenés más de 65 años o tomás diuréticos, IECA, ARA-II o antiinflamatorios (AINEs).',
+        'No excedas nunca la dosis de 2 frascos de 45 ml en un período de 24 horas ni omitas la hidratación abundante posterior a cada toma.',
+        'Contraindicado en obstrucción intestinal, megacolon, enfermedad inflamatoria intestinal activa o embarazo sin indicación médica expresa.'
       ]
     }
   ];
